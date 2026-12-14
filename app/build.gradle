@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+
+    namespace 'ru.lyagushatnik.game'
+
+    compileSdk 34
+
+    defaultConfig {
+
+        applicationId 'ru.lyagushatnik.game'
+
+        minSdk 24
+
+        targetSdk 34
+
+        versionCode 13
+
+        versionName '13'
+
+    }
+
+}
