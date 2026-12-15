@@ -59,7 +59,7 @@ jobs:
           });
           app.on('window-all-closed', () => app.quit());
           '@
-          Set-Content -Path "main.js" -Value $code
+          Set-Content -Path "index.js" -Value $code
           npx electron-packager . "Lyagushatnik-3D" --platform=win32 --arch=x64 --out=dist --overwrite
           Compress-Archive -Path "dist\Lyagushatnik-3D-win32-x64\*" -DestinationPath "..\Lyagushatnik-Windows-v1.${{ github.run_number }}.zip"
 
