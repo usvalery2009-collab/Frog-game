@@ -40,16 +40,15 @@ jobs:
           node-version: '20'
 
       - name: Сборка Windows EXE
-        shell: cmd
         run: |
-          mkdir pc-build
-          copy "app\src\main\assets\index.html" "pc-build\index.html"
-          cd pc-build
-          call npm init -y
-          call npm install --save-dev electron electron-packager
-          echo const { app, BrowserWindow } = require('electron'); app.whenReady().then(() => { const win = new BrowserWindow({ width: 1280, height: 720, autoHideMenuBar: true, title: 'Лягушатник 3D' }); win.loadFile('index.html'); }); app.on('window-all-closed', () => app.quit()); > main.js
-          call npx electron-packager . "Lyagushatnik-3D" --platform=win32 --arch=x64 --out=dist --overwrite
-          powershell -Command "Compress-Archive -Path 'dist\Lyagushatnik-3D-win32-x64\*' -DestinationPath '..\Lyagushatnik-Windows-v1.${{ github.run_number }}.zip'"
+          New-Item -ItemType Directory -Force -Path "pc-build"
+          Copy-Item "app\src\main\assets\index.html" -Destination "pc-build\index.html"
+          Set-Location "pc-build"
+          npm init -y
+          npm install --save-dev electron electron-packager
+          node -e "require('fs').writeFileSync('main.js', 'const { app, BrowserWindow } = require(\"electron\"); app.whenReady().then(() => { const win = new BrowserWindow({ width: 1280, height: 720, autoHideMenuBar: true, title: \"Лягушатник 3D\" }); win.loadFile(\"index.html\"); }); app.on(\"window-all-closed\", () => app.quit());')"
+          npx electron-packager . "Lyagushatnik-3D" --platform=win32 --arch=x64 --out=dist --overwrite
+          Compress-Archive -Path "dist\Lyagushatnik-3D-win32-x64\*" -DestinationPath "..\Lyagushatnik-Windows-v1.${{ github.run_number }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:
