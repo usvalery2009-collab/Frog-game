@@ -1,10 +1,6 @@
-name: Build Android APK & Windows EXE
+name: APK & Windows EXE
 
-on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 
 permissions:
   contents: write
@@ -15,73 +11,63 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '17'
-          distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build Debug APK
-        run: gradle assembleDebug
-
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Lyagushatnik-3D.apk
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: android-apk
-          path: Lyagushatnik-3D.apk
+          gradle-version: '8.7'
+
+      - run: gradle assembleDebug
+
+      - name: Переименование APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Lyagushatnik-v1.${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lyagushatnik-apk
+          path: Lyagushatnik-v1.${{ github.run_number }}.apk
 
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Prepare Electron Wrapper
+      - name: Сборка Windows EXE
+        shell: cmd
         run: |
           mkdir pc-build
-          copy app\src\main\assets\index.html pc-build\index.html
+          copy "app\src\main\assets\index.html" "pc-build\index.html"
           cd pc-build
-          npm init -y
-          npm install --save-dev electron electron-packager
+          call npm init -y
+          call npm install --save-dev electron electron-packager
+          echo const { app, BrowserWindow } = require('electron'); app.whenReady().then(() => { const win = new BrowserWindow({ width: 1280, height: 720, autoHideMenuBar: true, title: 'Лягушатник 3D' }); win.loadFile('index.html'); }); app.on('window-all-closed', () => app.quit()); > main.js
+          call npx electron-packager . "Lyagushatnik-3D" --platform=win32 --arch=x64 --out=dist --overwrite
+          powershell -Command "Compress-Archive -Path 'dist\Lyagushatnik-3D-win32-x64\*' -DestinationPath '..\Lyagushatnik-Windows-v1.${{ github.run_number }}.zip'"
 
-      - name: Create main.js
-        run: |
-          Set-Content -Path "pc-build\main.js" -Value "const { app, BrowserWindow } = require('electron'); app.whenReady().then(() => { const win = new BrowserWindow({ width: 1280, height: 720, autoHideMenuBar: true, title: 'Лягушатник 3D' }); win.loadFile('index.html'); }); app.on('window-all-closed', () => app.quit());"
-
-      - name: Package Windows EXE
-        run: |
-          cd pc-build
-          npx electron-packager . "Lyagushatnik-3D" --platform=win32 --arch=x64 --out=dist --overwrite
-          Compress-Archive -Path "dist\Lyagushatnik-3D-win32-x64\*" -DestinationPath "..\Lyagushatnik-3D-Windows.zip"
-
-      - name: Upload Windows artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: windows-pc
-          path: Lyagushatnik-3D-Windows.zip
+          name: Lyagushatnik-windows
+          path: Lyagushatnik-Windows-v1.${{ github.run_number }}.zip
 
   create-release:
     needs: [build-android, build-windows]
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
 
-      - name: Publish Release
+      - name: Создание релиза
         uses: softprops/action-gh-release@v2
         with:
-          name: "Лягушатник 3D (${{ github.ref_name }})"
+          tag_name: v1.${{ github.run_number }}
+          name: Лягушатник 3D (v1.${{ github.run_number }})
           files: |
-            android-apk/Lyagushatnik-3D.apk
-            windows-pc/Lyagushatnik-3D-Windows.zip
+            Lyagushatnik-apk/Lyagushatnik-v1.${{ github.run_number }}.apk
+            Lyagushatnik-windows/Lyagushatnik-Windows-v1.${{ github.run_number }}.zip
+          generate_release_notes: true
