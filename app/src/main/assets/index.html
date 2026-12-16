@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 18</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 19</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87CEEB;font-family:system-ui,sans-serif;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:10;gap:6px}
@@ -126,7 +126,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 @media(max-height:700px){.mbtns{gap:6px}.pbtn{padding:13px;font-size:20px}.sbtn{padding:8px;font-size:14px}}
 @media(pointer:coarse){
  .box,.ibtn,.sbar,.tbtn{backdrop-filter:none!important}
- #skills .sbar:nth-child(n+2){display:none}
  #touch-ui{left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));align-items:flex-end}
  .dpad{grid-template-columns:repeat(3,66px);grid-template-rows:repeat(2,66px);gap:6px}
  .acts{display:grid;grid-template-columns:68px 82px;grid-template-rows:68px 82px;gap:8px;max-width:none}
@@ -191,6 +190,35 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #b-lz{position:relative}
 #b-lz.cd{opacity:.95;filter:none;border-color:#fca5a5}
 #b-lz.ready{box-shadow:0 0 16px #ff4757,0 0 4px #fff inset}
+
+/* ===== Обновление 19 ===== */
+#skills .sbar{justify-content:space-between}
+@media(pointer:coarse){
+ #skills{align-items:stretch;gap:4px}
+ #skills .sbar:nth-child(n+2){padding:3px 9px;font-size:11px}
+ #skills .sbar:nth-child(n+2) .bw{width:48px;height:8px!important}
+}
+#fps{top:8px;bottom:auto;left:50%;padding:4px 12px;border-radius:99px;background:rgba(2,6,23,.85);border:1px solid rgba(255,255,255,.3);font-size:15px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;color:#4ade80;z-index:12}
+@media(orientation:portrait) and (max-width:600px){#fps{top:78px;left:8px;transform:none;font-size:13px;padding:3px 9px}#buffs{top:108px}#tester-badge{top:134px}}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
+ .dpad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px)}
+ .tbtn{font-size:23px;opacity:.75}
+ .acts{grid-template-columns:64px 78px;grid-template-rows:64px 78px;gap:8px}
+ #b-ability,#b-lz{width:64px;height:64px}#b-sp{width:78px;height:78px;font-size:10px}
+ .abtn{font-size:10px;opacity:.88}
+}
+/* свои позиции кнопок (редактор) */
+.ctl-custom{position:fixed!important;margin:0!important;translate:-50% -50%;scale:var(--s);opacity:var(--o)!important}
+.ctl-custom .tbtn{opacity:1!important}
+#edit-dim{position:absolute;inset:0;display:none;z-index:14;background:rgba(2,6,23,.6)}
+#editor{position:absolute;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);display:none;z-index:45;width:min(380px,94vw);padding:8px 12px;border-radius:18px;background:rgba(10,18,38,.97);border:1px solid rgba(125,211,252,.5);color:#fff;font-size:12px;font-weight:700;text-align:center}
+#editor.low{top:auto;bottom:max(6px,env(safe-area-inset-bottom))}
+#editor label{display:flex;align-items:center;gap:8px;margin:2px 0}#editor label span{width:112px;white-space:nowrap;text-align:left}#editor input{flex:1;min-width:0;height:26px;touch-action:none}
+#editor button{padding:7px 12px;font-size:13px;margin:4px 2px 0}
+body.editing #touch-ui{display:flex!important}
+body.editing .dpad{visibility:visible!important;pointer-events:auto!important}
+body.editing .dpad,body.editing .abtn{outline:2px dashed rgba(255,255,255,.55);outline-offset:3px;touch-action:none;cursor:move}
+body.editing .ed-sel{outline:3px solid #4ade80!important}
 </style></head><body>
 <div id="menu">
   <div class="mtop"><h1 class="mtitle">🐸 ЛЯГУШАТНИК 3D</h1><div class="mstats"><span>🏆 Рекорд: <b id="mhsc">0</b></span><span>|</span><span style="color:#facc15"><span class="cico"></span><b id="mcn">0</b></span></div></div>
@@ -203,7 +231,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="wbadge">☀️ Ясный день</div><div id="tester-badge">🧪 РЕЖИМ ТЕСТИРОВЩИКА • МОНЕТЫ ∞</div><div id="combo">🔥 COMBO x1</div><div id="active-skill"></div><div id="cooldown-toast"></div>
 <div id="skills">
   <div class="sbar" onclick="useAbility()"><span id="ability-label" style="color:#c084fc">✨ Q Способность</span><div class="bw"><div id="ab-f" style="width:100%;height:100%;background:#c084fc"></div></div></div>
-  <div class="sbar" onclick="tryJump(0,2,1)"><span style="color:#38bdf8">🚀 SPACE</span><div class="bw"><div id="hj-f"></div></div></div>
+  <div class="sbar" onclick="tryJump(0,2,1)"><span id="hj-label" style="color:#38bdf8">🚀 SPACE Прыжок ГОТОВ</span><div class="bw"><div id="hj-f"></div></div></div>
   <div class="sbar" onclick="fireLaser()"><span id="lz-label" style="color:#ff4757">⚡ E Лазер ГОТОВ</span><div class="bw"><div id="lz-f"></div></div></div>
 </div>
 <div id="touch-ui">
@@ -219,10 +247,14 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="shop" class="modal"><div class="head"><h3>Гардероб</h3><span class="pill"><span class="cico"></span> <b id="shcn">0</b></span><button class="x" onclick="closeShop()">✕</button></div>
 <div id="stabs" class="tabs"><button class="chip on" data-t="skins" onclick="setShopTab('skins')">🐸 Скины</button><button class="chip" data-t="acc" onclick="setShopTab('acc')">🎩 Аксессуары</button></div>
 <div class="shopwrap"><div class="side"><div id="preview"></div><div class="sinfo"><div id="sname"></div><div id="srar"></div><div id="sabil"></div></div><div id="pname"></div><div id="swatches"></div><button class="btn1" id="sact" onclick="shopAction()"></button><div id="shint"></div></div><div id="sgrid"></div></div></div>
-<div id="pause" class="modal"><h2>⏸ Пауза</h2><p>Игра остановлена</p><button class="btn1" onclick="resumeGame()">▶ Продолжить</button><button class="btn2" onclick="goMenu()">🏠 Меню</button></div>
+<div id="pause" class="modal"><h2>⏸ Пауза</h2><p>Игра остановлена</p><button class="btn2" id="bedit2" onclick="openEditor()">🕹️ Настроить кнопки</button><button class="btn1" onclick="resumeGame()">▶ Продолжить</button><button class="btn2" onclick="goMenu()">🏠 Меню</button></div>
 <div id="quests" class="modal"><div class="head"><div id="qring"><span id="qpct"></span></div><div class="grow"><h3>Квесты</h3><small id="qsum"></small></div><button class="x" onclick="closeQuests()">✕</button></div><div id="qtabs"></div><button class="btn1" id="qall" onclick="claimAll()"></button><div id="quest-list"></div></div>
 <div id="places" class="modal"><div class="head"><div class="grow"><h3>Локации</h3><small>Каждые 25 дорожек — новая из открытых, повторы только после полного круга. Новую локацию открывает первый же дошедший до неё забег — или купи её за монеты</small></div><button class="x" onclick="closePlaces()">✕</button></div><div id="plist"></div></div>
-<div id="settings" class="modal"><div class="head"><div class="grow"><h3>Настройки</h3></div><button class="x" onclick="closeSettings()">✕</button></div><p>Графика</p><div class="row"><button class="chip" data-q="auto" onclick="setQuality('auto')">Авто</button><button class="chip" data-q="high" onclick="setQuality('high')">Красиво</button><button class="chip" data-q="fast" onclick="setQuality('fast')">Макс. FPS</button></div><div class="row"><button class="chip" id="bmus" onclick="toggleMusic()">🎵 Музыка</button><button class="chip" id="bfps" onclick="toggleFps()">Счётчик FPS</button><button class="chip" onclick="tCtrl()">Кнопки / свайпы</button></div></div>
+<div id="settings" class="modal"><div class="head"><div class="grow"><h3>Настройки</h3></div><button class="x" onclick="closeSettings()">✕</button></div><p>Графика</p><div class="row"><button class="chip" data-q="auto" onclick="setQuality('auto')">Авто</button><button class="chip" data-q="high" onclick="setQuality('high')">Красиво</button><button class="chip" data-q="fast" onclick="setQuality('fast')">Макс. FPS</button></div><div class="row"><button class="chip" id="bmus" onclick="toggleMusic()">🎵 Музыка</button><button class="chip" id="bfps" onclick="toggleFps()">Счётчик FPS</button><button class="chip" onclick="tCtrl()">Кнопки / свайпы</button><button class="chip" id="bedit" onclick="openEditor()">🕹️ Настроить кнопки</button></div></div>
+<div id="edit-dim"></div><div id="editor"><div id="ed-name">Перетащи кнопку пальцем</div>
+<label><span id="ed-sl">Размер</span><input type="range" id="ed-size" min="60" max="180" step="5"></label>
+<label><span id="ed-ol">Прозрачность</span><input type="range" id="ed-op" min="0" max="80" step="5"></label>
+<button class="btn2" onclick="resetLayout()">Сбросить</button><button class="btn2" onclick="document.getElementById('editor').classList.toggle('low')">⇅ Панель</button><button class="btn1" onclick="closeEditor()">✓ Готово</button></div>
 <div id="qtoast"></div><div id="buffs"></div><div id="fps"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -877,7 +909,8 @@ function updLaser(dt){
   if(charging){const st=Math.round((1-fs.lCd/fs.lMax)*24);if(st!==lzStep){lzStep=st;lzRing.geometry=lzRing.userData.g[st];}lzRing.position.set(frog.position.x,.09,frog.position.z);}
   const pct=Math.round((1-fs.lCd/fs.lMax)*100);
   ui('b-lz','background',fs.lCd>0?'conic-gradient(#ef4444 '+pct+'%,#1f2937 0)':'');
-  ui('lz-label','text',fs.lCd>0?'⏳ E Лазер '+Math.ceil(fs.lCd)+'с':'⚡ E Лазер ГОТОВ');
+  ui('lz-label','text',(fs.lCd>0?'⏳ ':'⚡ ')+(shT?'':'E ')+'Лазер '+(fs.lCd>0?Math.ceil(fs.lCd)+'с':'ГОТОВ'));
+  ui('hj-label','text',(fs.cd>0?'⏳ ':'🚀 ')+(shT?'':'SPACE ')+'Прыжок '+(fs.cd>0?Math.ceil(fs.cd)+'с':'ГОТОВ'));
   document.getElementById('b-lz').classList.toggle('ready',fs.lCd<=0);
 }
 function clearLaser(){laserShot=null;laserQueued=false;for(const f of lzFx){scene.remove(f.m);f.m.material.dispose();}lzFx=[];for(const b of beams)scene.remove(b.m);beams=[];if(lzRing)lzRing.visible=false;}
@@ -1294,7 +1327,7 @@ function startGame(){
   clearTimeout(overTimer);shOp=0;invulnUntil=0;queuedMove=null;reviveUsed=false;runCounted=false;runStartCoins=coins;runStartRecord=hsc;skillUsedRun=false;laserUsedRun=false;runPicked=0;zenTime=0;lastLogRow=-1;curBiome=-1;inMenu=0;over=0;paused=0;edgeG.visible=true;camLX=0;document.getElementById('tester-badge').style.display=testerMode?'block':'none';combo=0;comboTimer=0;score=0;pond.visible=false;pondFrogs.visible=false;clearWorld();
   document.getElementById('sc').innerText='0';document.getElementById('combo').style.display='none';document.getElementById('pause').style.display='none';document.getElementById('menu').style.display='none';document.getElementById('over').style.display='none';
   document.getElementById('ui').style.display='flex';document.getElementById('wbadge').style.display='block';document.getElementById('skills').style.display='flex';document.getElementById('hint').style.display='block';
-  if(shT)document.getElementById('touch-ui').style.display='flex';
+  if(shT)document.getElementById('touch-ui').style.display='flex';applyLayout();
   fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;abilityCd=0;abilityUsed=0;crystalCharges=0;document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
   buildRoute();for(let r=-6;r<=18;r++)genLane(r);
 }
@@ -1431,7 +1464,7 @@ let fpsN=0,fpsT=performance.now(),fpsTop=60;
 function meterFps(){
   fpsN++;const now=performance.now();if(now-fpsT<1000)return;
   const fps=Math.round(fpsN*1000/(now-fpsT));fpsN=0;fpsT=now;fpsTop=Math.max(fpsTop,Math.min(fps,165));
-  if(showFps)document.getElementById('fps').textContent=fps+' FPS';
+  if(showFps){const el=document.getElementById('fps');el.textContent=fps+' FPS';el.style.color=fps>=50?'#4ade80':fps>=30?'#facc15':'#f87171';}
   if(quality==='auto'&&!inMenu&&!paused&&!shOp){const r=renderer.getPixelRatio();if(fps<fpsTop*.82&&r>.8)renderer.setPixelRatio(Math.max(.8,r-.15));else if(fps>fpsTop*.95&&r<Math.min(devicePixelRatio,1.5))renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,r+.1));}
 }
 const uiCache=new Map();
@@ -1487,9 +1520,76 @@ if(l.turtleUntil>clk.elapsedTime){o.mesh.userData.turtleStop=1;}else{o.mesh.user
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,frog.position.x*.55+5,5*dt)+(camShake?(Math.random()-.5)*camShake:0);camera.position.z=THREE.MathUtils.lerp(camera.position.z,frog.position.z+13*zoom(),5*dt);camera.position.y=14*zoom();scene.fog.density=.022/zoom();
   if(camShake>0)camShake=Math.max(0,camShake-dt*1.8);camLX+=(frog.position.x*.4-camLX)*Math.min(1,dt*8);camera.lookAt(camLX+(camShake?(Math.random()-.5)*camShake:0),0,frog.position.z-(isLand()?5:3));updEdges();dir.position.set(camera.position.x+10,30,camera.position.z+5);dir.target=frog;renderer.render(scene,camera);
 }
+/* ---------- редактор сенсорных кнопок: отдельная раскладка для вертикали и горизонтали ---------- */
+const CTLS={dpad:['Стрелки',()=>document.querySelector('.dpad')],ability:['Скилл',()=>document.getElementById('b-ability')],laser:['Лазер',()=>document.getElementById('b-lz')],jump:['Прыжок',()=>document.getElementById('b-sp')]};
+let layouts={};try{layouts=JSON.parse(localStorage.getItem('f3_layout'))||{};}catch(e){}
+let editing=false,edSel='jump',edDrag=null,edCfg=null,edBack=null,edDirty=false;
+const orient=()=>innerWidth>innerHeight?'land':'port',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function placeCtl(el,c){
+  const hw=el.offsetWidth*c.s/2,hh=el.offsetHeight*c.s/2;
+  el.style.left=clamp(c.x*innerWidth,hw,Math.max(hw,innerWidth-hw))+'px';el.style.top=clamp(c.y*innerHeight,hh,Math.max(hh,innerHeight-hh))+'px';
+  el.style.setProperty('--s',c.s);el.style.setProperty('--o',c.o);
+}
+function applyLayout(){
+  const cfg=editing?edCfg:layouts[orient()];
+  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();el.classList.toggle('ctl-custom',!!(cfg&&cfg[k]));if(cfg&&cfg[k])placeCtl(el,cfg[k]);}
+}
+function measureLayout(){ // текущие стандартные позиции — отправная точка редактора
+  const cfg={};
+  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();el.classList.remove('ctl-custom');const r=el.getBoundingClientRect();cfg[k]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1,o:.85};}
+  return cfg;
+}
+function loadEditCfg(){const saved=layouts[orient()];edCfg=saved?JSON.parse(JSON.stringify(saved)):measureLayout();edDirty=false;applyLayout();edSelect(edSel);}
+function edSelect(k){
+  edSel=k;const c=edCfg[k];
+  for(const[id,[,get]]of Object.entries(CTLS))get().classList.toggle('ed-sel',id===k);
+  document.getElementById('ed-name').textContent=CTLS[k][0]+' — перетащи пальцем';
+  document.getElementById('ed-size').value=Math.round(c.s*100);document.getElementById('ed-op').value=Math.round((1-c.o)*100);edLabels();
+}
+function edLabels(){document.getElementById('ed-sl').textContent='Размер '+document.getElementById('ed-size').value+'%';document.getElementById('ed-ol').textContent='Прозрачн. '+document.getElementById('ed-op').value+'%';}
+function openEditor(){
+  edBack={settings:document.getElementById('settings').style.display,pause:document.getElementById('pause').style.display,ui:document.getElementById('touch-ui').style.display,paused};
+  if(!inMenu)paused=1;
+  document.getElementById('settings').style.display='none';document.getElementById('pause').style.display='none';
+  document.getElementById('touch-ui').style.display='flex';document.getElementById('edit-dim').style.display='block';document.getElementById('editor').style.display='block';
+  document.body.classList.add('editing');editing=true;loadEditCfg();
+}
+function saveLayout(){if(edDirty){layouts[orient()]=edCfg;localStorage.setItem('f3_layout',JSON.stringify(layouts));edDirty=false;}}
+function closeEditor(){
+  saveLayout();editing=false;edDrag=null;document.body.classList.remove('editing');
+  document.getElementById('edit-dim').style.display='none';document.getElementById('editor').style.display='none';
+  for(const[,get]of Object.values(CTLS))get().classList.remove('ed-sel');
+  document.getElementById('settings').style.display=edBack.settings;document.getElementById('pause').style.display=edBack.pause;document.getElementById('touch-ui').style.display=edBack.ui;paused=edBack.paused;
+  applyLayout();
+}
+function resetLayout(){delete layouts[orient()];localStorage.setItem('f3_layout',JSON.stringify(layouts));edCfg=measureLayout();edDirty=false;applyLayout();edSelect(edSel);}
+for(const[id,key]of[['ed-size','s'],['ed-op','o']])document.getElementById(id).addEventListener('input',e=>{
+  edCfg[edSel][key]=key==='s'?e.target.value/100:1-e.target.value/100;edDirty=true;applyLayout();edLabels();
+});
+{
+  const tu=document.getElementById('touch-ui');
+  // перехват на стадии capture: в редакторе кнопки двигаются, а не нажимаются
+  tu.addEventListener('pointerdown',e=>{
+    if(!editing)return;e.preventDefault();e.stopPropagation();
+    const k=Object.keys(CTLS).find(k=>CTLS[k][1]().contains(e.target));if(!k)return;
+    edSelect(k);const r=CTLS[k][1]().getBoundingClientRect();
+    edDrag={k,id:e.pointerId,dx:r.left+r.width/2-e.clientX,dy:r.top+r.height/2-e.clientY};
+  },{capture:true,passive:false});
+  addEventListener('pointermove',e=>{if(!edDrag||e.pointerId!==edDrag.id)return;const c=edCfg[edDrag.k];c.x=clamp((e.clientX+edDrag.dx)/innerWidth,0,1);c.y=clamp((e.clientY+edDrag.dy)/innerHeight,0,1);edDirty=true;placeCtl(CTLS[edDrag.k][1](),c);});
+  ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>edDrag=null));
+}
+let lastOrient=orient();
+function relayout(){
+  const o=orient();
+  if(editing&&o!==lastOrient){if(edDirty){layouts[lastOrient]=edCfg;localStorage.setItem('f3_layout',JSON.stringify(layouts));}lastOrient=o;loadEditCfg();return;}
+  lastOrient=o;applyLayout();
+}
+addEventListener('resize',()=>setTimeout(relayout,60));addEventListener('orientationchange',()=>setTimeout(relayout,300));
+if(!shT){document.getElementById('bedit').style.display='none';document.getElementById('bedit2').style.display='none';}
+
 const bPad=(id,fn,hold)=>{const el=document.getElementById(id);let t=0;const stop=()=>{clearInterval(t);t=0;};el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn();stop();if(hold)t=setInterval(()=>{if(over||paused||inMenu||shOp)stop();else fn();},190);},{passive:false});['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(n=>el.addEventListener(n,stop));el.addEventListener('contextmenu',e=>e.preventDefault());};
 bPad('b-u',()=>tryJump(0,1),1);bPad('b-d',()=>tryJump(0,-1),1);bPad('b-l',()=>tryJump(-1,0),1);bPad('b-r',()=>tryJump(1,0),1);bPad('b-sp',()=>tryJump(0,2,1));bPad('b-lz',()=>fireLaser());bPad('b-ability',()=>useAbility());
-window.addEventListener('keydown',e=>{if(e.altKey&&(e.key==='э'||e.key==='Э'||e.code==='Quote')){e.preventDefault();toggleTesterMode();return;}if(e.code==='Escape'){if(paused)resumeGame();else pauseGame();return;}if(paused||shOp||inMenu)return;if(e.code==='Space'){e.preventDefault();tryJump(0,2,1);}if(['KeyE','e','E','у','У'].includes(e.key))fireLaser();if(['KeyQ','q','Q','й','Й'].includes(e.key))useAbility();if(['ArrowUp','w','W','ц','Ц'].includes(e.key))tryJump(0,1);if(['ArrowDown','s','S','ы','Ы'].includes(e.key))tryJump(0,-1);if(['ArrowLeft','a','A','ф','Ф'].includes(e.key))tryJump(-1,0);if(['ArrowRight','d','D','в','В'].includes(e.key))tryJump(1,0);});
+window.addEventListener('keydown',e=>{if(e.altKey&&(e.key==='э'||e.key==='Э'||e.code==='Quote')){e.preventDefault();toggleTesterMode();return;}if(editing){if(e.code==='Escape')closeEditor();return;}if(e.code==='Escape'){if(paused)resumeGame();else pauseGame();return;}if(paused||shOp||inMenu)return;if(e.code==='Space'){e.preventDefault();tryJump(0,2,1);}if(['KeyE','e','E','у','У'].includes(e.key))fireLaser();if(['KeyQ','q','Q','й','Й'].includes(e.key))useAbility();if(['ArrowUp','w','W','ц','Ц'].includes(e.key))tryJump(0,1);if(['ArrowDown','s','S','ы','Ы'].includes(e.key))tryJump(0,-1);if(['ArrowLeft','a','A','ф','Ф'].includes(e.key))tryJump(-1,0);if(['ArrowRight','d','D','в','В'].includes(e.key))tryJump(1,0);});
 let swipe=null;
 renderer.domElement.addEventListener('touchstart',e=>{const t=e.changedTouches[0];swipe={id:t.identifier,x:t.clientX,y:t.clientY,done:false};},{passive:true});
 renderer.domElement.addEventListener('touchmove',e=>{if(!swipe||swipe.done||shOp||over||inMenu)return;for(const t of e.changedTouches){if(t.identifier!==swipe.id)continue;const dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;swipe.done=true;if(Math.abs(dx)>Math.abs(dy))tryJump(dx>0?1:-1,0);else tryJump(0,dy>0?-1:1);}},{passive:true});
