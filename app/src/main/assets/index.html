@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 19</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 20</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87CEEB;font-family:system-ui,sans-serif;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:10;gap:6px}
@@ -187,7 +187,6 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 
 /* ===== Обновление 17 ===== */
 #hint{bottom:30px}
-#b-lz{position:relative}
 #b-lz.cd{opacity:.95;filter:none;border-color:#fca5a5}
 #b-lz.ready{box-shadow:0 0 16px #ff4757,0 0 4px #fff inset}
 
@@ -198,8 +197,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
  #skills .sbar:nth-child(n+2){padding:3px 9px;font-size:11px}
  #skills .sbar:nth-child(n+2) .bw{width:48px;height:8px!important}
 }
-#fps{top:8px;bottom:auto;left:50%;padding:4px 12px;border-radius:99px;background:rgba(2,6,23,.85);border:1px solid rgba(255,255,255,.3);font-size:15px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;color:#4ade80;z-index:12}
-@media(orientation:portrait) and (max-width:600px){#fps{top:78px;left:8px;transform:none;font-size:13px;padding:3px 9px}#buffs{top:108px}#tester-badge{top:134px}}
+#fps{top:80px;bottom:auto;left:8px;transform:none;padding:3px 9px;border-radius:99px;background:rgba(2,6,23,.85);border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;color:#4ade80;z-index:12}
+#buffs{top:110px}#tester-badge{top:136px}
+@media(orientation:landscape) and (max-height:600px){#fps{top:62px;left:max(8px,env(safe-area-inset-left))}#buffs{top:90px}#tester-badge{top:114px}}
 @media(pointer:coarse) and (orientation:landscape) and (max-height:600px){
  .dpad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px)}
  .tbtn{font-size:23px;opacity:.75}
@@ -1523,8 +1523,11 @@ if(l.turtleUntil>clk.elapsedTime){o.mesh.userData.turtleStop=1;}else{o.mesh.user
 /* ---------- редактор сенсорных кнопок: отдельная раскладка для вертикали и горизонтали ---------- */
 const CTLS={dpad:['Стрелки',()=>document.querySelector('.dpad')],ability:['Скилл',()=>document.getElementById('b-ability')],laser:['Лазер',()=>document.getElementById('b-lz')],jump:['Прыжок',()=>document.getElementById('b-sp')]};
 let layouts={};try{layouts=JSON.parse(localStorage.getItem('f3_layout'))||{};}catch(e){}
+// раскладки, испорченные прошлой версией (кнопка за краем экрана), отбрасываются
+for(const o in layouts)if(Object.values(layouts[o]).some(c=>!(c.x>=0&&c.x<=1&&c.y>=0&&c.y<=1)))delete layouts[o];
 let editing=false,edSel='jump',edDrag=null,edCfg=null,edBack=null,edDirty=false;
 const orient=()=>innerWidth>innerHeight?'land':'port',clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function unplaceCtl(el){el.classList.remove('ctl-custom');for(const p of['left','top','--s','--o'])el.style.removeProperty(p);}
 function placeCtl(el,c){
   const hw=el.offsetWidth*c.s/2,hh=el.offsetHeight*c.s/2;
   el.style.left=clamp(c.x*innerWidth,hw,Math.max(hw,innerWidth-hw))+'px';el.style.top=clamp(c.y*innerHeight,hh,Math.max(hh,innerHeight-hh))+'px';
@@ -1532,11 +1535,11 @@ function placeCtl(el,c){
 }
 function applyLayout(){
   const cfg=editing?edCfg:layouts[orient()];
-  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();el.classList.toggle('ctl-custom',!!(cfg&&cfg[k]));if(cfg&&cfg[k])placeCtl(el,cfg[k]);}
+  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();if(cfg&&cfg[k]){el.classList.add('ctl-custom');placeCtl(el,cfg[k]);}else unplaceCtl(el);}
 }
 function measureLayout(){ // текущие стандартные позиции — отправная точка редактора
   const cfg={};
-  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();el.classList.remove('ctl-custom');const r=el.getBoundingClientRect();cfg[k]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1,o:.85};}
+  for(const[k,[,get]]of Object.entries(CTLS)){const el=get();unplaceCtl(el);const r=el.getBoundingClientRect();cfg[k]={x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:1,o:.85};}
   return cfg;
 }
 function loadEditCfg(){const saved=layouts[orient()];edCfg=saved?JSON.parse(JSON.stringify(saved)):measureLayout();edDirty=false;applyLayout();edSelect(edSel);}
