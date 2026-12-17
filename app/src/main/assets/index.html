@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 24</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 25</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87CEEB;font-family:system-ui,sans-serif;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:10;gap:6px}
@@ -312,7 +312,7 @@ const SKINS=[
   {id:'shark',name:'Акула',price:350,rarity:'Мифический',body:'#647f98',acc:0x263b50,belly:0xf1f5f9,pat:'scales',pcol:'#dbeafe',shark:1,mythic:1},
   {id:'robot',name:'Мегаробот',price:420,rarity:'Мифический',body:'#64748b',acc:0x0f172a,belly:0xf97316,pat:'wood',pcol:'#fb923c',met:.75,robot:1,mythic:1},
   {id:'galaxy',name:'Галактика',price:500,rarity:'Мифический',body:'#090b20',acc:0x7c3aed,belly:0x020617,pat:'spots',pcol:'#22d3ee',met:.95,galaxy:1,mythic:1},
- {id:'keeper',name:'Хранитель искры',price:0,rarity:'Мифический',body:'#d6f1f1',acc:0x1b1d1d,belly:0x1b1d1d,pat:'n',pcol:'#d6f1f1',secret:1,mythic:1}
+ {id:'keeper',name:'Хранитель искры',price:0,rarity:'Мифический',body:'#d6f1f1',acc:0xffe14a,belly:0xd4e4dc,pat:'n',pcol:'#d6f1f1',secret:1,mythic:1}
 ];
 // Баланс (обн. 16): скины дороже в 2.5 раза
 SKINS.forEach(s=>{if(s.price)s.price=Math.round(s.price*2.5/5)*5;});
@@ -395,7 +395,7 @@ const ANC={
  crystal:{top:1.2,hz:-.22,ey:.96,ex:.31,ny:.38,nx:.56,nr:.53,fy:.29,fz:-.75,hr:.7,hz2:-.2},
  shark:{top:1.08,hz:-.3,ey:.93,ex:.34,ny:.33,nx:.56,nr:.52,fy:.3,fz:-.7,hz2:-.2},
  robot:{top:1.09,hz:-.22,ey:.91,ez:-.66,ex:.21,ny:.7,nz:-.2,nx:.52,nr:.42,fy:.3,fz:-.41,hy:.8,hr:.64,hz2:-.2},
- keeper:{top:1.2,hz:0,ey:1.19,ez:-.27,ex:.3,ny:.63,nz:.02,nx:.31,nr:.26,fy:.57,fz:-.25,hy:.95,hr:.66,hz2:0},
+ keeper:{top:1.02,hz:-.08,ey:.96,ez:-.45,ex:.35,ny:.54,nz:-.06,nx:.6,nr:.48,fy:.46,fz:-.56,hy:.7,hr:.68,hz2:-.1},
  galaxy:{top:1.14,hz:-.17,ey:.95,ez:-.65,nx:.6,fz:-.69}
 };
 function accModel(id,A){
@@ -1040,10 +1040,11 @@ const FROGS={
   }
   limb(g,st,[0,1.02,-.1],[0,1.38,-.04],.02,.02);const an=moving(g,'spin',0,1.42,-.04,4);box(an,st,0,0,0,.3,.035,.035);ball(an,red,-.16,0,0,.05);ball(an,cy,.16,0,0,.05);
  },
- // СЕКРЕТНЫЙ: белая гранёная лягушка с грустным лицом на животе (по референсу)
+ // СЕКРЕТНЫЙ: белая гранёная лягушка — хранитель золотой искры, пиксельные эффекты
  keeper(g){
-  const wh=M(0xb4d2d4,{flatShading:true,roughness:.85,emissive:0x141e20}),shade=M(0x6f8283,{flatShading:true,roughness:.9}),
-    bk=new THREE.MeshBasicMaterial({color:0x1b1d1d,side:THREE.DoubleSide}),eyeW=new THREE.MeshBasicMaterial({color:0xdcf6f6,side:THREE.DoubleSide});
+  const wh=M(0xb4d2d4,{flatShading:true,roughness:.85,emissive:0x141e20}),pale=M(0xd4e4dc,{flatShading:true,roughness:.9,emissive:0x1d2420}),
+    bk=new THREE.MeshBasicMaterial({color:0x1b1d1d,side:THREE.DoubleSide}),eyeW=new THREE.MeshBasicMaterial({color:0xffffff}),
+    au=new THREE.MeshBasicMaterial({color:0xffe14a}),au2=new THREE.MeshBasicMaterial({color:0xff9f1c});
   // гранёная форма из колец [y, cz, rx, rz]; snub<1 делает сечение угловатее
   const loft=(rings,x=0,n=14,snub=.85,mat=wh)=>{
     const R=[...rings].sort((a,b)=>a[0]-b[0]),P=[],f=v=>Math.sign(v)*Math.pow(Math.abs(v),snub);
@@ -1055,57 +1056,46 @@ const FROGS={
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.computeVertexNormals();
     return part(g,geo,mat,0,0,0);
   };
-  // голова
-  const head=loft([[.64,.0,.17,.09],[.69,-.01,.33,.21],[.76,-.01,.49,.33],[.85,.0,.61,.42],[.95,-.01,.62,.40],[1.09,-.02,.49,.31],[1.16,.02,.39,.22]]);
-  const eyes=[-1,1].map(s=>loft([[1.02,-.03,.14,.17],[1.14,-.04,.165,.195],[1.25,-.04,.155,.18],[1.34,-.04,.12,.14],[1.39,-.04,.055,.07]],s*.31,10,.9));
-  // туловище
-  const torso=loft([[.02,.11,.34,.29],[.13,.13,.39,.31],[.30,.11,.40,.30],[.45,.07,.36,.27],[.57,.03,.30,.22],[.68,.01,.24,.17]]);
+  // приземистое тело без шеи, широкая плоская морда
+  loft([[.08,.12,.30,.30],[.20,.12,.45,.44],[.40,.10,.47,.43],[.58,.04,.45,.40],[.70,-.02,.36,.32]]);
+  loft([[.14,-.12,.24,.22],[.26,-.15,.36,.29],[.42,-.17,.37,.29],[.54,-.18,.30,.24]],0,12,.85,pale);
+  const head=loft([[.50,-.12,.30,.26],[.58,-.16,.55,.40],[.68,-.17,.66,.47],[.80,-.13,.58,.42],[.90,-.07,.38,.30]]);
+  // выпуклые глаза на макушке с золотыми зрачками
   for(const s of [-1,1]){
-    limb(g,wh,[s*.29,.53,-.01],[s*.40,.13,-.12],.13,.115,false,7);
-    loft([[.0,-.20,.13,.19],[.06,-.21,.16,.22],[.13,-.20,.14,.19],[.18,-.17,.08,.11]],s*.46,9,.85);
-    loft([[.0,.19,.15,.18],[.10,.20,.19,.21],[.21,.19,.14,.16],[.27,.18,.07,.08]],s*.40,9,.9);
+    ball(g,wh,s*.33,.94,-.20,.21,.21,.20,0);
+    ball(g,bk,s*.35,.96,-.37,.125,.14,.06,1);
+    ball(g,au,s*.35,.955,-.42,.055,.095,.03,0);
+    ball(g,eyeW,s*.35-.04,1.015,-.435,.027,.027,.015,0);
   }
-  // чёрный «капюшон» на животе и его тень сверху
-  const belly=loft([[.015,-.08,.30,.20],[.10,-.09,.30,.21],[.22,-.09,.27,.20],[.31,-.07,.21,.16]],0,12,.7,bk);
-  loft([[.305,-.07,.20,.165],[.34,-.05,.20,.16],[.37,-.02,.13,.11]],0,12,.75,shade);
-  // рисунки: контур в пикселях вида спереди с референса, луч проецирует его на поверхность
   g.updateMatrixWorld(true);
-  const ray=new THREE.Raycaster(),S=1/320;
-  const decal=(pts,targets,mat,dir=[0,0,1],place)=>{
-    const d=V(dir).normalize(),v2=pts.map(p=>new THREE.Vector2(p[0],p[1])),out=[];
-    const to3=place||(p=>new THREE.Vector3((315-p.x)*S,(476-p.y)*S,0));
-    const proj=p=>{const q=to3(p);ray.set(q.clone().addScaledVector(d,-2),d);const h=ray.intersectObjects(targets)[0];return h?h.point.addScaledVector(d,-.012):null;};
-    const tri=(a,b,c,n)=>{
-      if(n){const ab=a.clone().add(b).multiplyScalar(.5),bc=b.clone().add(c).multiplyScalar(.5),ca=c.clone().add(a).multiplyScalar(.5);
-        tri(a,ab,ca,n-1);tri(ab,b,bc,n-1);tri(ca,bc,c,n-1);tri(ab,bc,ca,n-1);return;}
-      const q=[proj(a),proj(b),proj(c)];if(q.every(Boolean))q.forEach(p=>out.push(p.x,p.y,p.z));
-    };
-    THREE.ShapeUtils.triangulateShape(v2,[]).forEach(t=>tri(v2[t[0]],v2[t[1]],v2[t[2]],3));
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(out,3));geo.computeVertexNormals();
-    part(g,geo,mat,0,0,0).castShadow=false;
-  };
-  // рот и ноздри
-  const mouth=[[160,195],[237,179],[268,180],[310,188],[350,179],[415,180],[466,195],[450,199],[413,188],[352,187],[310,199],[266,189],[239,188],[176,199]];
-  for(let i=0;i<6;i++)decal([mouth[i],mouth[i+1],mouth[12-i],mouth[13-i]],[head],bk);
-  decal([[282,140],[290,135],[297,141],[290,147]],[head],bk);
-  decal([[333,141],[340,135],[348,140],[340,147]],[head],bk);
-  // уголки рта уходят на щёки
-  for(const s of [-1,1])decal([[0,.89],[-.11,.855],[-.27,.868],[-.11,.832]],[head],bk,[-s,0,0],p=>new THREE.Vector3(0,p.y,p.x));
-  // глаза: кольца смотрят по диагонали вперёд-вбок; координаты — в пикселях относительно центра глаза
-  [-1,1].forEach((s,i)=>{
-    const n=new THREE.Vector3(s*.57,0,-.82).normalize(),u=new THREE.Vector3(-n.z,0,n.x).negate(),c=new THREE.Vector3(s*.31,1.19,-.04);
-    if(u.x>0)u.negate(); // u направлен вправо для зрителя
-    const at=p=>c.clone().addScaledVector(u,p.x*S).add(new THREE.Vector3(0,-p.y*S,0)),dir=[-n.x,0,-n.z],m=s>0?1:-1;
-    const O=[[-28,-32],[22,-35],[43,-14],[42,30],[-20,34],[-43,16],[-42,-16]].map(p=>[p[0]*m,p[1]]);
-    const I=[[-10,-16],[10,-17],[24,-2],[20,17],[-9,19],[-23,3],[-8,-1]].map(p=>[p[0]*m,p[1]]);
-    for(let k=0;k<7;k++){const j=(k+1)%7;decal([O[k],O[j],I[j],I[k]],[eyes[i]],bk,dir,at);}
-  });
-  // три чёрных зубца над животом
-  for(const t of [[[246,351],[255,325],[269,348]],[[297,348],[313,315],[330,348]],[[359,348],[375,327],[383,353]]])decal(t,[torso],bk);
-  // грустное лицо
-  decal([[262,414],[273,391],[294,385],[301,392],[284,402],[294,407],[288,416],[280,409],[266,422]],[belly],eyeW);
-  decal([[368,414],[357,391],[336,385],[329,392],[346,402],[336,407],[342,416],[350,409],[364,422]],[belly],eyeW);
-  decal([[276,452],[297,433],[331,433],[353,452],[340,454],[326,441],[302,441],[289,454]],[belly],eyeW);
+  const ray=new THREE.Raycaster(),front=(x,y)=>{ray.set(new THREE.Vector3(x,y,-3),new THREE.Vector3(0,0,1));const h=ray.intersectObject(head)[0];return[x,y,h?h.point.z-.012:-.5];};
+  const smile=[];for(let i=-8;i<=8;i++){const t=i/8;smile.push(front(t*.52,.635+t*t*.09));}
+  tube(g,bk,smile,.017);
+  for(const s of [-1,1]){
+    ball(g,bk,...front(s*.08,.78),.022,.018,.012,0);
+    // передние лапы с растопыренными пальцами
+    limb(g,wh,[s*.30,.48,-.24],[s*.40,.09,-.50],.11,.065,true,6);
+    for(const t of [-1,0,1]){const tip=[s*.42+t*.13,.04,-.72+Math.abs(t)*.06];limb(g,wh,[s*.40,.06,-.52],tip,.04,.025,false,5);ball(g,wh,...tip,.052,.038,.052,0);}
+    // задние лапы, сложенные «гармошкой», и длинные перепончатые ступни
+    limb(g,wh,[s*.34,.30,.36],[s*.70,.46,-.02],.19,.12,true,7);
+    limb(g,wh,[s*.70,.46,-.02],[s*.62,.10,.34],.11,.07,true,6);
+    const tips=[[s*.98,.035,.02],[s*.93,.035,-.17],[s*.74,.035,-.25]];
+    for(const tip of tips){limb(g,wh,[s*.62,.08,.32],tip,.05,.025,false,5);ball(g,wh,...tip,.055,.038,.055,0);}
+    const web=new THREE.BufferGeometry();web.setAttribute('position',new THREE.Float32BufferAttribute([s*.62,.05,.32,...tips[0],...tips[1], s*.62,.05,.32,...tips[1],...tips[2]],3));web.computeVertexNormals();
+    part(g,web,M(0xa9c9c6,{flatShading:true,side:THREE.DoubleSide}),0,0,0).castShadow=false;
+  }
+  // ---------- пиксельные эффекты ----------
+  const pixels=(p,rows,mat,size)=>rows.forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='#')box(p,mat,(i-(row.length-1)/2)*size,((rows.length-1)/2-j)*size,0,size,size,size);}));
+  const SPARK=['...#...','...#...','..###..','#######','..###..','...#...','...#...'],MINI=['.#.','###','.#.'];
+  // искра-решимость на груди и большая над головой
+  const chest=new THREE.Group();chest.position.set(0,.36,-.50);g.add(chest);pixels(chest,SPARK,au,.032);
+  const top=moving(g,'bob',0,1.55,-.05,2.4,.09),pulse=moving(top,'flicker',0,0,0,5,.16);pixels(pulse,SPARK,au,.055);box(pulse,eyeW,0,0,-.04,.055,.055,.02);
+  // хоровод маленьких искр
+  orbit(g,.72,1.05,4,1.5,(o,x,y,z,i)=>{const m=moving(o,'bob',x,y,z,3,.16,i*1.6),f=moving(m,'flicker',0,0,0,9,.3,i);pixels(f,MINI,i%2?au2:au,.05);});
+  // пиксели, всплывающие от земли
+  for(let i=0;i<10;i++){const a=i*2.39,r=.72+(i%3)*.13,d=moving(g,'bob',Math.cos(a)*r,.45+(i%4)*.12,Math.sin(a)*r,1.6+(i%3)*.5,.34,i*1.3);box(d,i%3?au:eyeW,0,0,0,.045,.045,.045);}
+  // пунктирные кольца на земле вращаются навстречу друг другу
+  [[.98,20,.8,au,.07],[1.18,28,-.5,eyeW,.04]].forEach(([r,n,sp,mat,sz])=>{const ring=moving(g,'spin',0,.03,0,sp);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;box(ring,mat,Math.cos(a)*r,0,Math.sin(a)*r,sz,.02,sz).rotation.y=-a;}});
  },
  // ЧЁРНАЯ ДЫРА: космическая лягушка со звёздами внутри и воронкой за спиной
  galaxy(g,k){
