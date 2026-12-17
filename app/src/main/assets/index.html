@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 20</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 21</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87CEEB;font-family:system-ui,sans-serif;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:10;gap:6px}
@@ -263,21 +263,6 @@ const CS='<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:
 document.querySelectorAll('.cico').forEach(e=>e.innerHTML=CS);
 let shT=matchMedia('(pointer:coarse)').matches,inMenu=1,paused=0;if(localStorage.getItem('f3_ctl')==='swipe')document.body.classList.add('swipe');
 function tCtrl(){const s=document.body.classList.toggle('swipe');localStorage.setItem('f3_ctl',s?'swipe':'pad');const t=document.getElementById('qtoast');t.textContent=s?'👆 Управление свайпами':'🎮 Управление кнопками';t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);}
-function avCvs(s){
-  const c=document.createElement('canvas');c.width=64;c.height=54;const x=c.getContext('2d'),a='#'+s.acc.toString(16).padStart(6,'0'),b='#'+s.belly.toString(16).padStart(6,'0');
-  if(s.galaxy){x.fillStyle='#080d28';x.fillRect(0,0,64,54);for(let i=0;i<22;i++){x.fillStyle=i%2?'#4cf7ff':'#ff42d6';x.globalAlpha=.9;x.fillRect((i*17)%64,(i*23)%54,2,2);}x.globalAlpha=1;x.strokeStyle='#4cf7ff';x.lineWidth=3;x.beginPath();x.ellipse(32,29,25,12,-.35,0,Math.PI*2);x.stroke();x.fillStyle='#5620a8';x.beginPath();x.moveTo(12,28);x.lineTo(20,13);x.lineTo(44,13);x.lineTo(53,28);x.lineTo(46,43);x.lineTo(18,43);x.closePath();x.fill();x.fillStyle='#ff42d6';x.beginPath();x.arc(21,17,6,0,Math.PI*2);x.arc(43,17,6,0,Math.PI*2);x.fill();x.fillStyle='#4cf7ff';x.beginPath();x.arc(21,17,3,0,Math.PI*2);x.arc(43,17,3,0,Math.PI*2);x.fill();x.fillStyle='#020617';x.fillRect(24,27,16,5);x.fillStyle='#4cf7ff';x.fillRect(29,35,6,6);return c;}
-  if(s.ghost)x.globalAlpha=.72;x.fillStyle=a;x.fillRect(8,32,8,14);x.fillRect(48,32,8,14);
-  x.fillStyle=s.body;x.beginPath();x.roundRect(12,20,40,26,9);x.fill();
-  x.fillStyle=b;x.beginPath();x.roundRect(18,35,28,10,5);x.fill();
-  x.fillStyle=a;x.beginPath();x.roundRect(13,8,16,15,5);x.roundRect(35,8,16,15,5);x.fill();
-  if(s.horns||s.dragon){x.fillStyle=s.dragon?'#f59e0b':a;x.beginPath();x.moveTo(15,10);x.lineTo(19,1);x.lineTo(24,10);x.moveTo(49,10);x.lineTo(45,1);x.lineTo(40,10);x.fill();}
-  if(s.samurai){x.fillStyle='#facc15';x.beginPath();x.moveTo(12,13);x.lineTo(5,2);x.lineTo(25,10);x.moveTo(52,13);x.lineTo(59,2);x.lineTo(39,10);x.fill();}
-  if(s.ghost){x.fillStyle='#1e293b';x.fillRect(22,1,20,8);x.fillRect(16,8,32,3);}
-  if(s.king){x.fillStyle='#facc15';x.beginPath();x.moveTo(20,10);x.lineTo(20,2);x.lineTo(26,7);x.lineTo(32,1);x.lineTo(38,7);x.lineTo(44,2);x.lineTo(44,10);x.fill();}
-  if(s.cyber){x.fillStyle='#0f172a';x.fillRect(14,12,36,8);x.fillStyle='#ff1e42';x.fillRect(17,14,30,4);}
-  else{x.fillStyle=s.dragon?'#facc15':s.ghost?'#38bdf8':'#fff';x.beginPath();x.arc(21,15,4.5,0,7);x.arc(43,15,4.5,0,7);x.fill();if(!s.dragon&&!s.ghost){x.fillStyle='#1e272e';x.beginPath();x.arc(21,15,2.2,0,7);x.arc(43,15,2.2,0,7);x.fill();}}
-  return c;
-}
 let ac=null,sn=1;function iAu(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}
 function tSnd(){sn=!sn;document.getElementById('sbtn').innerText=sn?'🔊':'🔇';if(sn)iAu();}
 function pSnd(t){
@@ -380,20 +365,40 @@ const ACCS=[
 const SLOT_NAME={head:'Голова',face:'Лицо',neck:'Шея'};
 const accMatCache=new Map();
 function AM(color,o){const k=color+JSON.stringify(o||0);if(!accMatCache.has(k))accMatCache.set(k,new THREE.MeshStandardMaterial(Object.assign({color},o||{})));return accMatCache.get(k);}
-// точки крепления: top/hz — макушка, ey/ez/ex — глаза, by/bz/bw/bh — туловище (бандана), fy/fz — грудь (бабочка), hy/hr/hz2 — наушники
-const ANC_DEF={top:1.02,hz:-.15,ey:.85,ez:-.62,ex:.32,by:.45,bz:-.12,bw:1.2,bh:.78,fy:.36,fz:-.66,hy:.55,hr:.62,hz2:0};
+// точки крепления под модели обновления 21 (перед лягушки смотрит в -z):
+// top/hz/hs — макушка и масштаб шляпы, ey/ez/ex — очки, ny/nz/nx/nr — повязка на шее (высота, центр, полуширина, полуглубина),
+// fy/fz — бабочка, hy/hr/hz2 — наушники
+const ANC_DEF={top:1.04,hz:-.1,hs:.85,ey:.92,ez:-.63,ex:.3,ny:.42,nz:-.19,nx:.55,nr:.5,fy:.36,fz:-.66,hy:.62,hr:.62,hz2:-.05};
 const ANC={
- king:{top:1.34},ghost:{top:1.3},samurai:{top:1.45},dragon:{top:1.16},slime:{top:1.2},astronaut:{top:1.36,hz:-.2},
- ninja:{top:1.42,hz:.02,ey:.84,ez:-.84,ex:.24},robot:{top:1.62,hz:.05},
- shark:{top:1.25,hz:0,ex:.47,ey:.93,ez:-.62},
- galaxy:{top:1.38,hz:-.05,ex:.43,ey:.98,ez:-.66,by:.5,bz:-.3,bw:1.6,bh:.98,fy:.28,fz:-.72,hy:.7,hr:.78,hz2:-.1},
- crystal:{top:1.62,hz:-.4,ex:.39,ey:1.29,ez:-.8,by:.48,bz:-.25,bw:1.42,bh:.92,fy:.3,fz:-1.0,hy:.6,hr:.85,hz2:.1}
+ classic:{fy:.4,fz:-.75},
+ dart:{top:1.05,ey:.88,ex:.29,nx:.49},
+ wood:{},
+ spotted:{hz:-.17,hz2:-.12},
+ gold:{ny:.43,nx:.63,nr:.53,fy:.37,fz:-.69},
+ horned:{top:1.04,ey:.87,ex:.39,nx:.73,nr:.52,hr:.82,hy:.55},
+ cyborg:{ez:-.72},
+ samurai:{top:1.12,nx:.6,nr:.53,fz:-.72,hz2:-.12},
+ slime:{top:1.21,ey:1.01,ex:.29,ny:.38,nz:-.12,nx:.68,nr:.62,fz:-.73,hr:.72},
+ ghost:{top:1.34,hz:-.16,ey:1.17,ez:-.49,ny:.56,nz:-.13,nx:.49,nr:.44,fy:.55,fz:-.59,hy:.85,hr:.62,hz2:-.14},
+ ninja:{top:1.1,ey:.89,ez:-.69,ex:.27,ny:.44,nz:-.2,nx:.54,nr:.55,fy:.4,fz:-.76},
+ turtle:{top:1.08,hz:-.37,ey:.9,ez:-.79,ex:.27,ny:.42,nz:-.46,nx:.47,nr:.37,fy:.37,fz:-.84,hr:.6,hz2:-.34},
+ king:{top:1.21,hz:-.14,nz:-.17,ny:.4,nx:.63,nr:.57,fy:.36,fz:-.75,hr:.68},
+ dragon:{top:1.13,ey:.95,fy:.37,fz:-.69},
+ phoenix:{ey:.92,fy:.38,fz:-.67},
+ astronaut:{top:1.45,hz:-.14,ey:1.05,ez:-.47,ex:.23,ny:.53,nz:-.03,nx:.54,nr:.55,fy:.56,fz:-.62,hy:.96,hr:.63,hz2:-.14},
+ ice:{top:1.12,hz:-.16,fz:-.71},
+ magma:{top:1.14,hz:-.14},
+ bee:{ez:-.67,hz2:-.14},
+ crystal:{top:1.2,hz:-.22,ey:.96,ex:.31,ny:.38,nx:.56,nr:.53,fy:.29,fz:-.75,hr:.7,hz2:-.2},
+ shark:{top:1.08,hz:-.3,ey:.93,ex:.34,ny:.33,nx:.56,nr:.52,fy:.3,fz:-.7,hz2:-.2},
+ robot:{top:1.09,hz:-.22,ey:.91,ez:-.66,ex:.21,ny:.7,nz:-.2,nx:.52,nr:.42,fy:.3,fz:-.41,hy:.8,hr:.64,hz2:-.2},
+ galaxy:{top:1.14,hz:-.17,ey:.95,ez:-.65,nx:.6,fz:-.69}
 };
 function accModel(id,A){
   const g=new THREE.Group(),add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;g.add(m);return m;},
     cyl=(a,b,h,sg)=>new THREE.CylinderGeometry(a,b,h,sg||18),
     gold=AM(0xfacc15,{metalness:.7,roughness:.28}),blk=AM(0x111827,{roughness:.5}),red=AM(0xdc2626,{roughness:.6});
-  if(['crown','tophat','party','halo','wizard'].includes(id))g.position.set(0,A.top,A.hz);
+  if(['crown','tophat','party','halo','wizard'].includes(id)){g.position.set(0,A.top,A.hz);g.scale.setScalar(A.hs);}
   if(id==='crown'){
     add(cyl(.34,.3,.2,10),gold,0,.1,0);
     for(let i=0;i<6;i++){const a=i/6*Math.PI*2;add(new THREE.ConeGeometry(.075,.24,4),gold,Math.cos(a)*.3,.31,Math.sin(a)*.3);}
@@ -423,10 +428,16 @@ function accModel(id,A){
     }
     add(new THREE.BoxGeometry(Math.max(.08,2*A.ex-.34),.03,.03),fr,0,.03,0);
   }else if(id==='bandana'){
-    g.position.set(0,A.by,A.bz);
-    add(new THREE.BoxGeometry(A.bw,A.bh,.22),red,0,0,0);
-    for(let i=0;i<5;i++)add(new THREE.BoxGeometry(.06,.06,.02),AM(0xffffff),(i-2)*.2,(i%2?-1:1)*.12,-.115);
-    const tri=add(new THREE.ConeGeometry(.3,.34,3),red,0,A.bh/2-.12,-.14);tri.rotation.x=Math.PI;tri.scale.set(1,1,.2);
+    g.position.set(0,A.ny,A.nz);
+    const cloth=AM(0xdc2626,{roughness:.6,side:THREE.DoubleSide}),dot=AM(0xffffff);
+    const ring=add(new THREE.TorusGeometry(1,.1,8,36),cloth);ring.rotation.x=Math.PI/2;ring.scale.set(A.nx,A.nr,.6);
+    // уголок платка на груди
+    const tg=new THREE.BufferGeometry();
+    tg.setAttribute('position',new THREE.Float32BufferAttribute([-.3,0,0, 0,-.3,-.03, .3,0,0],3));
+    tg.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,.5,0,1,1],2));tg.computeVertexNormals();
+    add(tg,cloth,0,0,-A.nr-.06);
+    for(const [x,y] of [[-.1,-.08],[.1,-.08],[0,-.17]])add(new THREE.SphereGeometry(.026,8,6),dot,x,y,-A.nr-.08);
+    for(const x of [-.3,0,.3])add(new THREE.SphereGeometry(.03,8,6),dot,x*A.nx,.02,-A.nr*Math.sqrt(1-x*x)-.06);
   }else if(id==='bowtie'){
     g.position.set(0,A.fy,A.fz);const bt=AM(0xe11d48,{roughness:.5});
     for(const sd of [-1,1]){const w=add(new THREE.ConeGeometry(.13,.22,4),bt,sd*.13,0,0);w.rotation.z=sd*Math.PI/2;}
@@ -667,123 +678,437 @@ const nMat=new THREE.MeshStandardMaterial({color:0x00d2d3,emissive:0x00d2d3,emis
 const boxCache=new Map(),boxGeo=(w,h,d)=>{const k=w+'_'+h+'_'+d;if(!boxCache.has(k))boxCache.set(k,new THREE.BoxGeometry(w,h,d));return boxCache.get(k);};
 const mkB=(w,h,d,m,x,y,z)=>{const u=new THREE.Mesh(boxGeo(w,h,d),m);u.position.set(x,y,z);return u;};
 
+const matCache=new Map();
+function M(color,o){const k=color+JSON.stringify(o||0);if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial(Object.assign({color},o||{})));return matCache.get(k);}
+/* ===== Обновление 21: новые модели всех лягушек ===== */
+const uSph=[new THREE.SphereGeometry(1,8,6),new THREE.SphereGeometry(1,14,10),new THREE.SphereGeometry(1,22,16)];
+const geoMemo=new Map(),G=(k,f)=>{if(!geoMemo.has(k))geoMemo.set(k,f());return geoMemo.get(k);};
+function part(p,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=!mat.transparent;p.add(m);return m;}
+function ball(p,m,x,y,z,rx,ry,rz,q=1){const o=part(p,uSph[q],m,x,y,z);o.scale.set(rx,ry===undefined?rx:ry,rz===undefined?rx:rz);return o;}
+const box=(p,m,x,y,z,w,h,d)=>part(p,G('b'+[w,h,d],()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z);
+const cone=(p,m,x,y,z,r,h,s=8)=>part(p,G('c'+[r,h,s],()=>new THREE.ConeGeometry(r,h,s)),m,x,y,z);
+const cyl=(p,m,x,y,z,a,b,h,s=12)=>part(p,G('y'+[a,b,h,s],()=>new THREE.CylinderGeometry(a,b,h,s)),m,x,y,z);
+const tor=(p,m,x,y,z,R,r,arc=Math.PI*2)=>part(p,G('t'+[R,r,arc],()=>new THREE.TorusGeometry(R,r,6,28,arc)),m,x,y,z);
+const gem=(p,m,x,y,z,sx,sy,sz)=>{const o=part(p,G('oct',()=>new THREE.OctahedronGeometry(1)),m,x,y,z);o.scale.set(sx,sy===undefined?sx:sy,sz===undefined?sx:sz);return o;};
+const UP=new THREE.Vector3(0,1,0),V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+// конус/цилиндр из точки a в точку b (конечности, рога, перья)
+function limb(p,m,a,b,r1,r2,caps=true,s=8){const A=V(a),d=V(b).sub(A),len=d.length();const c=part(p,new THREE.CylinderGeometry(r2,r1,len,s),m);c.position.copy(A).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(UP,d.normalize());if(caps){ball(p,m,a[0],a[1],a[2],r1,r1,r1,0);ball(p,m,b[0],b[1],b[2],r2,r2,r2,0);}return c;}
+function spike(p,m,a,b,r,s=6){const A=V(a),d=V(b).sub(A),len=d.length();const c=part(p,new THREE.ConeGeometry(r,len,s),m);c.position.copy(A).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(UP,d.normalize());return c;}
+function tube(p,m,pts,r){return part(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V)),Math.max(10,pts.length*5),r,6,false),m);}
+// подвижная деталь: склеивается отдельно и анимируется
+function moving(p,type,x,y,z,speed=1,amp=.2,ph=0){const g=new THREE.Group();g.position.set(x,y,z);g.userData.anim={type,speed,amp,ph};p.add(g);return g;}
+
+const glow=(c,i=1)=>M(c,{emissive:c,emissiveIntensity:i});
+const soft=(c,o,i=0)=>M(c,{transparent:true,opacity:o,depthWrite:false,emissive:c,emissiveIntensity:i,roughness:.15});
+const metal=(c,r=.28)=>M(c,{metalness:.8,roughness:r});
+const facet=(c,e=.25,x)=>M(c,Object.assign({flatShading:true,metalness:.35,roughness:.18,emissive:c,emissiveIntensity:e},x||{}));
+const texMemo=new Map(),matMemo=new Map();
+function skinMat(s,o){
+  const k=[s.body,s.pat,s.pcol,JSON.stringify(o||0)].join('|');
+  if(!matMemo.has(k)){const tk=s.body+s.pat+s.pcol;if(!texMemo.has(tk)){const t=mkTex(s.body,s.pat,s.pcol);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);texMemo.set(tk,t);}
+    matMemo.set(k,new THREE.MeshStandardMaterial(Object.assign({map:texMemo.get(tk),roughness:.38,metalness:.05},o||{})));}
+  return matMemo.get(k);
+}
+
+/* ---------- общая анатомия лягушки (перед смотрит в -z) ---------- */
+function frogBody(g,o){
+  const sk=o.skin,bl=o.belly,ac=o.acc||sk;
+  const T=Object.assign({x:0,y:.47,z:.1,rx:.54,ry:.37,rz:.6},o.torso);
+  const H=Object.assign({x:0,y:.62,z:-.26,rx:.53,ry:.33,rz:.39},o.head);
+  const surf=(x,y,off=0)=>{const q=1-((x-H.x)/H.rx)**2-((y-H.y)/H.ry)**2;return H.z-H.rz*Math.sqrt(Math.max(.02,q))-off;};
+  if(o.torso!==false){ball(g,sk,T.x,T.y,T.z,T.rx,T.ry,T.rz,2);ball(g,bl,0,T.y-.11,T.z-.08,T.rx*.86,T.ry*.74,T.rz*.9);}
+  ball(g,sk,H.x,H.y,H.z,H.rx,H.ry,H.rz,2);
+  ball(g,bl,0,H.y-.11,H.z-.05,H.rx*.84,H.ry*.66,H.rz*.93);
+  const E=Object.assign({x:.3,y:.91,z:-.33,r:.185,white:M(0xffffff,{roughness:.2}),iris:M(0xf59e0b,{roughness:.2}),pupil:M(0x0b1020,{roughness:.1}),lid:sk},o.eye);
+  if(o.eye!==false)for(const s of [-1,1]){
+    const x=s*E.x,r=E.r;
+    ball(g,E.lid,x,E.y,E.z,r);
+    ball(g,E.white,x,E.y+.012,E.z-r*.42,r*.8);
+    ball(g,E.iris,x*.99,E.y+.012,E.z-r*1.11,r*.5,r*.5,r*.16);
+    ball(g,E.pupil,x*.985,E.y+.012,E.z-r*1.22,r*.26,r*.34,r*.12,0);
+    ball(g,M(0xffffff,{emissive:0xffffff,emissiveIntensity:.8}),x*.985-r*.18,E.y+.012+r*.22,E.z-r*1.32,r*.11,r*.11,r*.05,0);
+  }
+  if(o.mouth!==false){const w=o.mouthW||.3,y=o.mouthY||.57,pts=[];for(let i=-4;i<=4;i++){const x=i/4*w,yy=y+(o.frown?-1:1)*(i/4)**2*.09;pts.push([x,yy,surf(x,yy,.022)]);}
+    // рот рисуется поверх брюшка
+    pts.forEach(q=>q[2]=Math.min(q[2],H.z-.05-H.rz*.93*Math.sqrt(Math.max(0,1-(q[0]/(H.rx*.84))**2-((q[1]-H.y+.11)/(H.ry*.66))**2))-.018));
+    tube(g,M(0x3b0d18),pts,.02);
+    for(const s of [-1,1])ball(g,M(0x1e272e),s*.09,H.y+.1,surf(.09,H.y+.1,0),.025,.018,.02,0);
+    if(o.blush)for(const s of [-1,1])ball(g,soft(0xfb7185,.6),s*.36,H.y-.02,surf(.36,H.y-.02,.005),.09,.055,.03,0);
+  }
+  if(o.arms!==false)for(const s of [-1,1]){
+    const am=o.armMat||sk;
+    limb(g,am,[s*.36,.45,-.3],[s*.47,.1,-.47],.12,.085);
+    ball(g,ac,s*.48,.055,-.54,.13,.055,.13);
+    for(const t of [-1,0,1])ball(g,ac,s*.48+t*.09,.045,-.66+Math.abs(t)*.03,.045,.04,.055,0);
+  }
+  if(o.legs!==false)for(const s of [-1,1]){
+    const k=o.legK||1,lm=o.legMat||sk;
+    const th=ball(g,lm,s*.51,.34,.3,.2*k,.23*k,.37*k);th.rotation.x=-.45;th.rotation.y=s*.18;
+    limb(g,lm,[s*.6,.25,.52],[s*.67,.09,.12],.1*k,.075*k);
+    ball(g,ac,s*.69,.055,.03,.14*k,.055,.2*k);
+    for(const t of [-1,0,1])ball(g,ac,s*.69+t*.1*k,.045,-.17*k+Math.abs(t)*.04,.048,.038,.065,0);
+  }
+  return{surf,T,H};
+}
+function coinMesh(p,x,y,z,r){const c=cyl(p,metal(0xfacc15),x,y,z,r,r,r*.28,16);c.rotation.x=Math.PI/2;const i=cyl(p,M(0xb45309,{metalness:.6}),x,y,z,r*.55,r*.55,r*.34,12);i.rotation.x=Math.PI/2;return c;}
+function orbit(p,y,r,n,speed,make){const g=moving(p,'spin',0,y,0,speed);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;make(g,Math.cos(a)*r,Math.sin(i*2.1)*.08,Math.sin(a)*r,i);}return g;}
+function flame(p,x,y,z,s,speed=14,ph=0){const g=moving(p,'flicker',x,y,z,speed,.22,ph);cone(g,soft(0xf97316,.85,1),0,s*.5,0,s*.34,s,8);cone(g,glow(0xfde047),0,s*.3,0,s*.18,s*.62,8);ball(g,soft(0xef4444,.8,.8),0,.02,0,s*.34,s*.2,s*.34,0);return g;}
+
+/* ---------- скины ---------- */
+const FROGS={
+ // МОНЕТНЫЙ ДОЖДЬ: прудовая лягушка с кувшинкой и золотым медальоном
+ classic(g,k){
+  const sk=skinMat(k.s),bl=M(k.o.belly,{roughness:.55}),ac=M(k.o.acc);
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,blush:1});
+  const pad=cyl(g,M(0x15803d,{roughness:.7}),.04,.845,.3,.34,.3,.045,14);pad.rotation.x=.22;
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2,pt=ball(g,M(0xf9a8d4),.04+Math.cos(a)*.11,.91,.3+Math.sin(a)*.11,.1,.035,.052,0);pt.rotation.y=-a;pt.rotation.z=.35;}
+  ball(g,glow(0xfde047,.4),.04,.93,.3,.06,.05,.06,0);
+  tube(g,M(0xdc2626),[[-.36,.52,-.55],[-.2,.42,-.68],[0,.37,-.72],[.2,.42,-.68],[.36,.52,-.55]],.022);
+  coinMesh(g,0,.29,-.72,.14);
+  orbit(g,.62,.86,3,1.6,(o,x,y,z)=>coinMesh(o,x,y,z,.09));
+ },
+ // ТУРБО-ПРЫЖКИ: поджарый гонщик-древолаз с мощными ногами и соплами
+ dart(g,k){
+  const sk=skinMat(k.s,{roughness:.16}),bl=M(k.o.belly,{roughness:.3}),ac=M(k.o.acc,{roughness:.2}),dk=M(0x111827,{roughness:.2});
+  frogBody(g,{skin:sk,belly:bl,acc:dk,legK:1.3,torso:{rx:.43,ry:.31,rz:.62,y:.46},head:{rx:.46,ry:.29},eye:{x:.29,y:.87,r:.17,iris:M(0x111827),white:M(0x1f2937,{roughness:.05})}});
+  for(const s of [-1,1]){
+   tube(g,glow(0xfacc15,.35),[[s*.2,.9,-.3],[s*.25,.82,0],[s*.28,.72,.35],[s*.18,.56,.66]],.04);
+   const c=cyl(g,metal(0x94a3b8),s*.2,.84,.34,.1,.12,.46,12);c.rotation.x=Math.PI/2;
+   const n=tor(g,dk,s*.2,.84,.58,.11,.035);
+   const f=moving(g,'flicker',s*.2,.84,.6,22,.3,s);const c1=cone(f,soft(0x38bdf8,.75,1),0,0,.2,.09,.4);c1.rotation.x=Math.PI/2;const c2=cone(f,glow(0xe0f2fe),0,0,.11,.045,.22);c2.rotation.x=Math.PI/2;
+   const fin=cone(g,glow(0xef4444,.25),s*.45,.72,.22,.1,.5,3);fin.rotation.x=1.9;fin.rotation.z=-s*.5;fin.scale.z=.3;
+  }
+ },
+ // ЛЕСНАЯ ТРОПА: лесовик из коры с мхом, грибами и рожками-ветками
+ wood(g,k){
+  const sk=skinMat(k.s,{roughness:.95}),bl=M(k.o.belly,{roughness:.9}),ac=M(k.o.acc,{roughness:.9}),moss=M(0x4d7c0f,{roughness:1,flatShading:true}),leaf=M(0x65a30d,{roughness:.8}),leaf2=M(0x84cc16,{roughness:.8});
+  frogBody(g,{skin:sk,belly:bl,acc:ac,eye:{iris:M(0x65a30d),lid:ac}});
+  cyl(g,ac,0,.82,.24,.29,.36,.24,11);cyl(g,bl,0,.945,.24,.26,.26,.02,11);
+  for(const r of [.18,.09]){const t=tor(g,ac,0,.958,.24,r,.012);t.rotation.x=Math.PI/2;}
+  for(const [x,y,z,r] of [[-.36,.74,.1,.17],[-.2,.82,.46,.13],[.34,.7,.5,.14],[.45,.66,.0,.1],[.0,.66,.66,.15]])ball(g,moss,x,y,z,r,r*.55,r,0);
+  for(const [x,y,z,s] of [[.46,.72,.22,1],[.55,.62,.4,.7],[.34,.82,.38,.55]]){cyl(g,M(0xfef3c7),x,y,z,.04*s,.05*s,.18*s,8);ball(g,M(0xdc2626,{roughness:.5}),x,y+.11*s,z,.13*s,.08*s,.13*s);ball(g,M(0xffffff),x-.04*s,y+.17*s,z-.04*s,.028*s,.018*s,.028*s,0);ball(g,M(0xffffff),x+.06*s,y+.16*s,z+.03*s,.022*s,.015*s,.022*s,0);}
+  for(const s of [-1,1]){
+   limb(g,ac,[s*.42,.82,-.08],[s*.66,1.24,.02],.06,.035);limb(g,ac,[s*.56,1.06,-.02],[s*.82,1.16,-.1],.035,.02);
+   const lf=moving(g,'flap',s*.66,1.24,.02,2.2,.18,s);for(const [dx,dy,m] of [[.02,.08,leaf],[s*.11,0,leaf2]]){const l=ball(lf,m,dx,dy,0,.07,.13,.025,0);l.rotation.z=-s*.6;}
+   ball(g,leaf2,s*.84,1.18,-.1,.1,.05,.06,0);
+  }
+ },
+ // МАГНИТ: пятнистая с огромным подковообразным магнитом на спине
+ spotted(g,k){
+  const sk=skinMat(k.s),bl=M(k.o.belly),ac=M(k.o.acc),red=M(0xdc2626,{metalness:.35,roughness:.25}),st=metal(0xe2e8f0);
+  frogBody(g,{skin:sk,belly:bl,acc:ac,blush:1});
+  for(const [x,y,z,r] of [[-.4,.68,-.06,.12],[.42,.66,.16,.14],[-.3,.72,.42,.13],[.18,.74,.56,.1],[-.3,.9,-.2,.07]])ball(g,M(0x3f1d0b,{roughness:.4}),x,y,z,r,r*.45,r,0);
+  const mg=new THREE.Group();mg.position.set(0,1.02,.28);mg.rotation.x=-.35;g.add(mg);
+  tor(mg,red,0,0,0,.33,.11,Math.PI).rotation.z=Math.PI;
+  for(const s of [-1,1]){cyl(mg,red,s*.33,.13,0,.11,.11,.26,12);cyl(mg,st,s*.33,.34,0,.113,.113,.17,12);}
+  const b=moving(g,'flicker',0,1.5,.14,18,.35);for(const s of [-1,1]){tube(b,glow(0x7dd3fc),[[s*.3,0,0],[s*.2,.14,0],[s*.09,.03,0],[0,.13,0]],.017);}
+  orbit(g,1.0,.82,5,-2.4,(o,x,y,z,i)=>{if(i%2)coinMesh(o,x,y,z,.07);else{const n=tor(o,st,x,y,z,.055,.024);n.rotation.set(1,i,0);}});
+ },
+ // ТРОЙНОЕ ЗОЛОТО: золотой идол с тремя монетами на горе сокровищ
+ gold(g,k){
+  const sk=skinMat(k.s,{metalness:.55,roughness:.22,emissive:0x4a2f00,emissiveIntensity:.6}),bl=M(0xfff3b0,{metalness:.6,roughness:.25,emissive:0x4a3500,emissiveIntensity:.4}),ac=metal(k.o.acc,.2),au=metal(0xfacc15,.18),ruby=facet(0xe11d48,.5);
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,torso:{rx:.6,ry:.42,y:.5},eye:{iris:ruby,white:M(0xfffbeb,{metalness:.3,roughness:.1})},mouthW:.34});
+  coinMesh(g,0,.53,surf(0,.53,.11),.12);
+  gem(g,ruby,0,.86,surf(0,.86,.02),.07,.09,.05);
+  for(let i=0;i<3;i++){const c=cyl(g,au,(i-1)*.03,.92+i*.075,.26+(i%2)*.04,.22-i*.025,.22-i*.025,.065,18);const r=tor(g,ac,(i-1)*.03,.955+i*.075,.26+(i%2)*.04,.13-i*.02,.012);r.rotation.x=Math.PI/2;}
+  for(const s of [-1,1])for(const [z,n] of [[-.3,3],[.55,2]])for(let i=0;i<n;i++)cyl(g,au,s*(.66+i*.01),.04+i*.055,z+(i%2)*.04,.14,.14,.045,14);
+  orbit(g,1.05,.88,3,1.8,(o,x,y,z)=>{coinMesh(o,x,y,z,.13);gem(o,glow(0xfff7cc),x*1.05,y+.2,z*1.05,.03,.07,.03);});
+ },
+ // ПЕРЕГРУЗКА: широкая рогатая жаба с катушками и искрами
+ horned(g,k){
+  const sk=skinMat(k.s,{roughness:.75}),bl=M(k.o.belly),ac=M(k.o.acc,{roughness:.7}),cop=metal(0xb45309,.3),zap=glow(0xfde047,1.2);
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,frown:1,mouthW:.52,mouthY:.6,torso:{rx:.7,ry:.34,y:.43},head:{rx:.72,ry:.31,y:.6},eye:{x:.39,y:.86,r:.16,iris:glow(0xfacc15,.7),lid:ac}});
+  for(const s of [-1,1]){
+   spike(g,ac,[s*.45,.94,-.3],[s*.8,1.38,-.22],.13,5);spike(g,M(0x3f2d1d),[s*.68,1.22,-.25],[s*.82,1.42,-.21],.05,5);
+   for(let i=0;i<3;i++)spike(g,ac,[s*(.56+i*.03),.54,-.1+i*.24],[s*(.86+i*.01),.66,-.04+i*.28],.07,4);
+   spike(g,M(0xfefce8),[s*.2,.57,surf(.2,.57,.03)],[s*.2,.46,surf(.2,.57,.07)],.04,4);
+   cyl(g,M(0x334155),s*.26,.84,.3,.08,.11,.3,10);for(let i=0;i<4;i++){const t=tor(g,cop,s*.26,.79+i*.07,.3,.095,.022);t.rotation.x=Math.PI/2;}
+   ball(g,zap,s*.26,1.05,.3,.085);
+  }
+  const b=moving(g,'spark',0,1.07,.3,20,.5);tube(b,zap,[[-.25,0,0],[-.13,.13,.04],[-.03,-.06,0],[.08,.12,-.04],[.25,0,0]],.018);
+  for(const s of [-1,1]){const q=moving(g,'spark',s*.26,1.07,.3,27,.6,s*2);tube(q,glow(0x67e8f9,1.2),[[0,0,0],[s*.13,.13,0],[s*.12,.04,.06],[s*.28,.2,.05]],.012);}
+ },
+ // РЕВЕРС: половина киборг, шестерни на спине крутятся назад
+ cyborg(g,k){
+  const sk=skinMat(k.s,{metalness:.6,roughness:.3}),bl=metal(k.o.belly,.4),ac=metal(k.o.acc,.3),st=metal(0x94a3b8,.22),cy=glow(0x00d2d3,1.3),red=glow(0xff1e42,1.5);
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:st,blush:0});
+  ball(g,st,.21,.74,-.33,.35,.26,.35);
+  cyl(g,ac,.3,.92,-.52,.21,.23,.2,16).rotation.x=Math.PI/2;tor(g,st,.3,.92,-.63,.17,.035);ball(g,red,.3,.92,-.62,.12,.12,.06);
+  limb(g,ac,[.34,.9,-.3],[.44,1.36,-.1],.025,.02);ball(g,red,.44,1.38,-.1,.06);
+  for(let i=0;i<3;i++)box(g,cy,.45,.56+i*.07,-.42+i*.05,.04,.025,.24);
+  for(const s of [-1,1]){limb(g,st,[s*.55,.55,.28],[s*.72,.24,.55],.035,.035);ball(g,cy,s*.72,.4,.28,.06,.06,.06,0);}
+  const gear=(x,y,z,r,sp)=>{const q=moving(g,'spinz',x,y,z,sp);tor(q,st,0,0,0,r,.05);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const t=box(q,st,Math.cos(a)*(r+.07),Math.sin(a)*(r+.07),0,.08,.07,.08);t.rotation.z=a;}for(let i=0;i<2;i++)box(q,ac,0,0,0,r*2,.045,.045).rotation.z=i*Math.PI/2;ball(q,cy,0,0,0,.07);};
+  gear(-.14,1.02,.4,.21,-2.2);gear(.24,.9,.52,.13,3.4);
+  const ar=moving(g,'spin',0,.2,0,-2.6);for(let i=0;i<3;i++){const q=new THREE.Group();q.rotation.y=i*Math.PI*2/3;ar.add(q);const t=tor(q,soft(0x00d2d3,.85,1),0,0,0,.9,.022,1.4);t.rotation.x=Math.PI/2;const h=cone(q,cy,.9,0,-.05,.08,.18,3);h.rotation.x=-Math.PI/2;}
+ },
+ // КОМБО-МАСТЕР: самурай в доспехах с двумя катанами и знаменем
+ samurai(g,k){
+  const sk=skinMat(k.s),bl=M(k.o.belly),ac=M(k.o.acc,{metalness:.4,roughness:.35}),lac=M(0x9f1239,{metalness:.35,roughness:.25}),au=metal(0xfacc15),st=metal(0xe2e8f0,.12),dk=M(0x111827,{roughness:.35});
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,frown:1,eye:{iris:M(0xdc2626),lid:sk}});
+  for(let i=0;i<3;i++){ball(g,i%2?ac:lac,0,.43-i*.1,-.3-(i<2?.01:0),.5-i*.04,.075,.36);const t=tor(g,au,0,.4-i*.1,-.3,.5-i*.04,.012);t.rotation.x=Math.PI/2;t.scale.y=.72;}
+  for(const s of [-1,1]){
+   for(let i=0;i<3;i++){const p=box(g,i%2?ac:lac,s*(.58+i*.075),.66-i*.1,-.04,.11,.13,.46-i*.02);p.rotation.z=-s*.55;box(g,au,s*(.62+i*.075),.61-i*.1,-.04,.03,.03,.48).rotation.z=-s*.55;}
+   const h=spike(g,au,[s*.1,1.0,-.56],[s*.55,1.5,-.46],.065,4);h.scale.z=.35;
+   const a=[s*.5,.52,.62],b=[-s*.52,1.3,.18];limb(g,dk,a,b,.045,.045,false);limb(g,M(0xfef3c7),b,[-s*.72,1.45,.09],.045,.04);ball(g,au,b[0],b[1],b[2],.09,.09,.04,0);
+  }
+  const hm=ball(g,ac,0,.93,-.1,.34,.17,.32);gem(g,au,0,1.02,-.45,.09,.11,.05);
+  for(let i=0;i<2;i++){const t=tor(g,lac,0,.9-i*.09,-.08,.36+i*.06,.045,Math.PI);t.rotation.x=Math.PI/2;}
+  limb(g,dk,[0,.6,.56],[0,1.85,.72],.025,.025);
+  const fl=moving(g,'sway',0,1.6,.69,3,.35);box(fl,lac,.21,0,0,.38,.5,.025);box(fl,M(0xfef3c7),.21,.03,0,.2,.2,.035);box(fl,au,.21,.27,0,.42,.04,.05);
+ },
+ // ПО ВОДЕ: прозрачное желе с ядром, пузырями и лужицей
+ slime(g,k){
+  const sk=skinMat(k.s,{transparent:true,opacity:.72,roughness:.06,emissive:0x14532d,emissiveIntensity:.35}),bl=soft(k.o.belly,.55),ac=soft(k.o.acc,.85),hi=soft(0xffffff,.75,.6);
+  ball(g,ac,0,.06,.04,.82,.05,.86);
+  frogBody(g,{skin:sk,belly:bl,acc:ac,legs:false,arms:false,blush:1,torso:{rx:.68,ry:.45,rz:.68,y:.44},head:{y:.64,rz:.45},eye:{x:.29,y:1.0,z:-.3,r:.2,iris:M(0x15803d)}});
+  gem(g,glow(k.o.acc,.7),0,.52,.14,.17,.2,.17);
+  for(const s of [-1,1]){ball(g,sk,s*.58,.17,-.38,.2,.15,.22);ball(g,sk,s*.66,.19,.34,.23,.18,.3);const h=ball(g,hi,s*.3,.78,-.42+s*.02,.07,.035,.03,0);h.rotation.z=s*.5;}
+  for(const [x,y,z,r] of [[-.62,.4,-.02,.09],[.64,.36,.04,.07],[.18,.3,.74,.1],[-.34,.66,.5,.08]]){ball(g,sk,x,y,z,r,r*1.6,r,0);}
+  const top=moving(g,'bob',0,1.0,.22,3,.06);ball(top,sk,0,0,0,.2,.17,.2);cone(top,sk,0,.2,0,.11,.24,10);
+  const b=moving(g,'bob',0,.9,0,2,.14,1.5);for(const [x,y,z,r] of [[-.72,.1,.2,.085],[.74,.3,-.1,.065],[.55,.0,.55,.1],[-.5,.45,.45,.05]]){ball(b,soft(0xbbf7d0,.55,.4),x,y,z,r);ball(b,hi,x-r*.3,y+r*.3,z-r*.8,r*.25,r*.25,r*.25,0);}
+ },
+ // ФАЗА: парящий дух с хвостом-дымкой и огоньками
+ ghost(g,k){
+  const sk=skinMat(k.s,{transparent:true,opacity:.7,emissive:0x38bdf8,emissiveIntensity:.35,depthWrite:false}),bl=soft(k.o.belly,.5,.4),ac=soft(k.o.acc,.6,.7),hole=M(0x0f172a);
+  frogBody(g,{skin:sk,belly:bl,acc:ac,legs:false,arms:false,mouth:false,torso:false,head:{y:.83,z:-.14,rx:.55,ry:.44,rz:.46},eye:false});
+  for(const s of [-1,1]){ball(g,sk,s*.3,1.17,-.2,.2);ball(g,hole,s*.3,1.17,-.36,.11,.14,.06);ball(g,glow(0x67e8f9,1.6),s*.3,1.16,-.42,.05,.07,.03,0);
+   const a=moving(g,'bob',s*.56,.72,-.22,3,.07,s);limb(a,sk,[0,0,0],[s*.14,.02,-.3],.13,.09);for(const t of [-1,0,1])ball(a,ac,s*.14+t*.07,.0,-.4,.04,.04,.06,0);}
+  ball(g,hole,0,.77,-.59,.1,.14,.05);
+  const tail=moving(g,'sway',0,.6,0,2.6,.28);
+  ball(tail,sk,0,-.02,.0,.48,.26,.42);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2;spike(tail,sk,[Math.cos(a)*.34,-.06,Math.sin(a)*.3],[Math.cos(a)*.44,-.42-(i%2)*.1,Math.sin(a)*.4+.06],.14,6);}
+  spike(tail,ac,[0,0,.22],[.08,-.28,1.0],.22,8);
+  orbit(g,.75,.9,3,1.5,(o,x,y,z)=>{ball(o,glow(0x67e8f9,1.4),x,y,z,.07);ball(o,soft(0x38bdf8,.3,1),x,y,z,.13);cone(o,soft(0x67e8f9,.5,1),x,y+.14,z,.06,.2);});
+ },
+ // ТЕЛЕПОРТ: ниндзя в капюшоне с шарфом и сюрикенами
+ ninja(g,k){
+  const sk=skinMat(k.s,{roughness:.8}),bl=M(k.o.belly,{roughness:.85}),ac=M(k.o.acc,{roughness:.6}),cl=M(0x0b0a14,{roughness:.95}),red=M(0xdc2626,{emissive:0x7f1d1d,emissiveIntensity:.35,side:THREE.DoubleSide}),st=metal(0xcbd5e1,.18);
+  frogBody(g,{skin:sk,belly:bl,acc:cl,mouth:false,torso:{rx:.48,ry:.35},eye:{x:.27,y:.89,z:-.4,r:.16,white:glow(0xf5d0fe,.6),iris:glow(0xa21caf,1),lid:cl}});
+  ball(g,cl,0,.74,-.16,.57,.34,.47,2);
+  ball(g,cl,0,.5,-.34,.5,.2,.37);
+  for(const s of [-1,1])box(g,cl,s*.27,1.04,-.52,.29,.06,.1).rotation.z=s*.32;
+  box(g,ac,0,.77,-.615,.56,.09,.05);box(g,st,0,.77,-.648,.2,.08,.02);
+  const belt=tor(g,red,0,.45,.14,.47,.04);belt.rotation.x=Math.PI/2;belt.scale.y=1.15;
+  for(const s of [-1,1]){const sc=moving(g,'sway',s*.1,.82,.26,5,.22,s);const t1=box(sc,red,s*.06,.03,.3,.13,.045,.6);t1.rotation.x=-.25;t1.rotation.y=s*.15;const t2=box(sc,red,s*.17,.19,.72,.11,.04,.4);t2.rotation.x=-.5;t2.rotation.y=s*.28;}
+  limb(g,cl,[-.45,.45,.55],[.4,1.25,.3],.05,.05,false);limb(g,ac,[.4,1.25,.3],[.58,1.42,.25],.04,.04);box(g,st,.4,1.25,.3,.16,.04,.14).rotation.z=-.8;
+  orbit(g,.66,.9,3,4,(o,x,y,z)=>{const q=moving(o,'spin',x,y,z,11);for(let i=0;i<4;i++){const a=i*Math.PI/2;spike(q,st,[0,0,0],[Math.cos(a)*.17,0,Math.sin(a)*.17],.05,3);}cyl(q,cl,0,0,0,.035,.035,.05,8);});
+  const sm=moving(g,'flicker',0,.14,.1,4,.12);for(let i=0;i<9;i++){const a=i/9*Math.PI*2;ball(sm,soft(0x7c3aed,.3,.6),Math.cos(a)*.74,0,Math.sin(a)*.74,.19,.11,.19,0);}
+ },
+ // ПРЕГРАДА: лягушка-черепаха с панцирем из роговых щитков
+ turtle(g,k){
+  const sk=skinMat(Object.assign({},k.s,{pat:'spots'})),bl=M(k.o.belly),ac=M(k.o.acc),sh=skinMat({body:k.s.pcol,pat:'n',pcol:k.s.pcol},{roughness:.55}),sc=M(0xa16207,{roughness:.45,flatShading:true}),rim=M(0xd6a45a,{roughness:.6});
+  frogBody(g,{skin:sk,belly:bl,acc:ac,blush:1,head:{z:-.42,y:.6,rx:.46,ry:.31,rz:.38},eye:{x:.27,y:.89,z:-.5,iris:M(0x854d0e)},torso:{y:.4,ry:.28}});
+  ball(g,sh,0,.55,.24,.7,.55,.7,2);ball(g,rim,0,.47,.24,.76,.12,.76);
+  const cap=(dx,dz,r)=>{const n=new THREE.Vector3(dx/.49,Math.sqrt(Math.max(.05,1-(dx*dx+dz*dz)/.49))/.55,dz/.49).normalize(),y=.55+.55*Math.sqrt(Math.max(.05,1-(dx*dx+dz*dz)/.49));const h=cyl(g,sc,dx,y-.01,.24+dz,r*.7,r,.11,6);h.quaternion.setFromUnitVectors(UP,n);};
+  cap(0,0,.22);for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.52;cap(Math.cos(a)*.41,Math.sin(a)*.41,.18);}
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;box(g,sc,Math.cos(a)*.73,.45,.24+Math.sin(a)*.73,.14,.09,.14).rotation.y=-a;}
+  spike(g,sk,[0,.36,.9],[0,.26,1.16],.11,8);
+ },
+ // УКАЗ: тучная царственная жаба в мантии, с короной и скипетром
+ king(g,k){
+  const sk=skinMat(k.s),bl=M(k.o.belly),ac=M(k.o.acc,{metalness:.5,roughness:.3}),vel=M(0x991b1b,{roughness:.85}),erm=M(0xf8fafc,{roughness:1}),blk=M(0x111827),au=metal(0xfacc15,.18);
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,torso:{rx:.63,ry:.45,y:.52},eye:{iris:M(0x7e22ce),lid:sk},mouth:false});
+  const cape=ball(g,vel,0,.6,.34,.74,.38,.58,2);cape.rotation.x=.12;
+  for(let i=0;i<15;i++){const a=-1.95+i/14*3.9,x=Math.sin(a)*.68,z=.26+Math.cos(a)*.56;ball(g,erm,x,.47-Math.cos(a)*.12,z,.1,.09,.1,0);if(i%2)ball(g,blk,x*1.12,.47-Math.cos(a)*.12,.26+(z-.26)*1.12,.022,.04,.022,0);}
+  for(const s of [-1,1]){tube(g,au,[[0,.58,surf(0,.58,.04)],[s*.13,.55,surf(.13,.55,.06)],[s*.27,.57,surf(.27,.57,.05)],[s*.36,.65,surf(.36,.65,.04)]],.037);}
+  tube(g,M(0x3b0d18),[[-.14,.5,-.69],[0,.52,-.71],[.14,.5,-.69]],.022);
+  cyl(g,au,0,1.02,-.14,.25,.22,.16,12);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;spike(g,au,[Math.cos(a)*.22,1.08,-.14+Math.sin(a)*.22],[Math.cos(a)*.27,1.3,-.14+Math.sin(a)*.27],.065,4);ball(g,glow(i%2?0x22d3ee:0xef4444,.6),Math.cos(a)*.27,1.31,-.14+Math.sin(a)*.27,.038,.038,.038,0);}
+  limb(g,au,[.74,.06,-.5],[.78,1.04,-.46],.035,.035);ball(g,au,.78,1.06,-.46,.07);const orb=moving(g,'spin',.78,1.24,-.46,2);gem(orb,facet(0x22d3ee,.8),0,0,0,.12,.17,.12);tor(orb,au,0,0,0,.16,.018).rotation.x=Math.PI/2;
+ },
+ // ПЛАМЯ: дракончик с машущими крыльями, гребнем, хвостом и огнём из пасти
+ dragon(g,k){
+  const sk=skinMat(k.s),bl=M(k.o.belly),ac=M(k.o.acc,{roughness:.5,side:THREE.DoubleSide}),hn=M(0xfbbf24,{metalness:.3,roughness:.35});
+  frogBody(g,{skin:sk,belly:bl,acc:ac,mouth:false,eye:{iris:glow(0xfacc15,.8),white:M(0xfef08a),lid:ac,y:.93}});
+  ball(g,sk,0,.66,-.62,.3,.17,.25);ball(g,bl,0,.54,-.6,.25,.09,.22);
+  for(const s of [-1,1]){ball(g,M(0x1c0505),s*.11,.76,-.82,.04,.035,.04,0);spike(g,M(0xfffbeb),[s*.16,.61,-.78],[s*.16,.48,-.8],.04,4);
+   spike(g,hn,[s*.32,1.02,-.22],[s*.55,1.45,.2],.1,7);spike(g,hn,[s*.46,.82,-.2],[s*.72,.92,.08],.06,5);
+   const w=moving(g,'flap',s*.34,.76,.12,6,s*.38);
+   const tips=[[s*.55,.58,-.12],[s*.92,.3,.2],[s*.78,.02,.55],[s*.45,-.12,.68]];limb(w,sk,[0,0,0],tips[0],.06,.04);tips.slice(1).forEach(t=>limb(w,sk,tips[0],t,.035,.012,false));
+   const geo=new THREE.BufferGeometry(),P=[];const o=[0,0,0];[[o,tips[0],tips[1]],[o,tips[1],tips[2]],[o,tips[2],tips[3]]].forEach(tr=>tr.forEach(q=>P.push(...q)));geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.computeVertexNormals();part(w,geo,ac);}
+  for(let i=0;i<5;i++)spike(g,hn,[0,.8-Math.max(0,i-2)*.09,-.02+i*.19],[0,1.07-i*.07,.07+i*.2],.09-i*.008,4);
+  const tl=moving(g,'sway',0,.35,.6,2.4,.3);tube(tl,sk,[[0,0,0],[.06,-.06,.3],[0,.02,.58],[-.04,.24,.72]],.1);const tip=gem(tl,ac,-.05,.36,.77,.13,.2,.05);tip.rotation.x=.5;
+  flame(g,0,.57,-.86,.34,17).rotation.x=-Math.PI/2;
+ },
+ // ВОЗРОЖДЕНИЕ: огненная птица-лягушка с хохолком, крыльями и хвостом из перьев
+ phoenix(g,k){
+  const sk=skinMat(k.s,{emissive:0x7c2d12,emissiveIntensity:.35}),bl=M(k.o.belly,{emissive:0x78350f,emissiveIntensity:.3}),ac=glow(k.o.acc,.35),f1=glow(0xf97316,.7),f2=glow(0xfacc15,.8),f3=glow(0xdc2626,.5);
+  frogBody(g,{skin:sk,belly:bl,acc:M(0xf59e0b),mouth:false,eye:{iris:glow(0xfde047,.8),lid:ac},torso:{rx:.48}});
+  spike(g,M(0xf59e0b,{roughness:.3}),[0,.68,-.58],[0,.58,-.93],.17,4);spike(g,M(0xb45309),[0,.57,-.57],[0,.52,-.8],.11,4);
+  const feather=(p,m,a,b,r)=>{const f=spike(p,m,a,b,r,6);f.scale.z=.4;return f;};
+  for(let i=-2;i<=2;i++)feather(g,[f2,f1,f3][Math.abs(i)],[i*.07,.93,-.18],[i*.21,1.55-Math.abs(i)*.12,.18+Math.abs(i)*.05],.09);
+  for(const s of [-1,1]){const w=moving(g,'flap',s*.44,.68,.02,5,s*.3);
+   [[f3,.75,.42,-.1],[f1,.82,.24,.2],[f1,.76,.06,.46],[f2,.6,-.08,.66],[f2,.4,-.16,.8]].forEach(([m,x,y,z],i)=>feather(w,m,[s*.02,-i*.025,i*.04],[s*x,y,z],.13));
+   ball(w,sk,s*.12,.02,.06,.2,.12,.26);}
+  const tl=moving(g,'sway',0,.55,.6,2.8,.22);for(let i=-2;i<=2;i++){const e=[i*.28,.5-Math.abs(i)*.16,.85-Math.abs(i)*.06];tube(tl,i%2?f1:f3,[[0,0,0],[e[0]*.4,e[1]*.3,.35],[e[0]*.75,e[1]*.85,.62],e],.035);gem(tl,f2,e[0],e[1],e[2],.09,.14,.05);}
+  orbit(g,.7,.92,7,1.4,(o,x,y,z,i)=>{const e=moving(o,'bob',x,y,z,3,.25,i);gem(e,i%2?f2:f1,0,0,0,.035,.07,.035);});
+ },
+ // АНТИГРАВИТАЦИЯ: космонавт в скафандре с ранцем; камни парят вокруг
+ astronaut(g,k){
+  const sk=skinMat(k.s,{roughness:.55}),su=M(k.o.belly,{roughness:.6}),ac=M(k.o.acc,{metalness:.4}),gr=M(0x4ade80,{roughness:.4}),grl=M(0xd9f99d),or=M(0xea580c),vis=soft(0x93c5fd,.24,.15),au=metal(0xfacc15);
+  frogBody(g,{skin:gr,belly:grl,acc:ac,legMat:sk,armMat:sk,torso:false,head:{y:.8,z:-.14,rx:.42,ry:.27,rz:.32},eye:{x:.23,y:1.04,z:-.22,r:.15,iris:M(0x0369a1),lid:gr},mouthY:.76,mouthW:.22,blush:1});
+  ball(g,sk,0,.4,.1,.52,.34,.54,2);
+  const col=tor(g,or,0,.63,-.08,.46,.07);col.rotation.x=Math.PI/2;
+  ball(g,vis,0,.96,-.14,.57,.52,.53,2);
+  const sh=tor(g,soft(0xffffff,.75,.8),-.06,1.0,-.56,.3,.018,1.1);sh.rotation.z=1.7;
+  box(g,ac,0,.38,-.47,.34,.22,.08);[0xef4444,0x22c55e,0x38bdf8].forEach((c,i)=>ball(g,glow(c,1),(i-1)*.09,.4,-.52,.03,.03,.02,0));
+  box(g,su,0,.66,.53,.56,.56,.3);box(g,or,0,.84,.69,.42,.08,.03);
+  for(const s of [-1,1]){cyl(g,sk,s*.36,.7,.56,.12,.12,.52,12);ball(g,sk,s*.36,.96,.56,.12);cyl(g,ac,s*.36,.4,.56,.07,.11,.12,10);const f=moving(g,'flicker',s*.36,.34,.56,20,.3,s);cone(f,soft(0x38bdf8,.7,1),0,-.12,0,.08,.26).rotation.x=Math.PI;}
+  limb(g,ac,[.34,1.34,0],[.52,1.66,.1],.018,.018);ball(g,glow(0xef4444,1.4),.52,1.67,.1,.055);
+  orbit(g,.72,1.0,5,.8,(o,x,y,z,i)=>{const r=moving(o,'bob',x,y,z,1.6,.18,i*1.3);if(i===0){ball(r,glow(0xc084fc,.5),0,0,0,.11);tor(r,au,0,0,0,.18,.015).rotation.x=1.2;}else{const d=part(r,G('dod',()=>new THREE.DodecahedronGeometry(1)),M(0x78716c,{flatShading:true}));d.scale.setScalar(.05+i*.012);}});
+ },
+ // ЛЕДОСТАВ: гранёная ледяная лягушка с шипами-сосульками и снежинками
+ ice(g,k){
+  const sk=skinMat(k.s,{flatShading:true,roughness:.12,metalness:.35,emissive:0x0e7490,emissiveIntensity:.3}),bl=facet(k.o.belly,.12),ac=facet(k.o.acc,.2),cr=M(0xcffafe,{transparent:true,opacity:.8,flatShading:true,roughness:.05,metalness:.4,emissive:0x22d3ee,emissiveIntensity:.3}),wh=M(0xffffff,{roughness:.9});
+  const{surf}=frogBody(g,{skin:sk,belly:bl,acc:ac,eye:{iris:glow(0x0ea5e9,.6),lid:ac}});
+  for(const [x,z,h,r] of [[0,.22,.85,.19],[-.3,.3,.6,.14],[.3,.34,.66,.14],[-.12,.55,.5,.12],[.14,.6,.44,.11],[-.44,.08,.42,.1],[.45,.1,.46,.1]])spike(g,cr,[x,.66,z],[x*1.55,.66+h,z+h*.3],r,5);
+  for(let i=-3;i<=3;i++){const x=i*.11,y=.43+Math.abs(i)*.012,z=surf(x,.52,-.02);spike(g,cr,[x,y,z],[x,y-.13-(i%2?0:.09),z-.02],.035,5);}
+  for(const s of [-1,1]){spike(g,cr,[s*.4,1.04,-.3],[s*.55,1.38,-.2],.07,5);spike(g,cr,[s*.62,.4,.34],[s*.94,.62,.46],.09,5);ball(g,wh,s*.34,.79,0,.17,.05,.2,0);}
+  orbit(g,.95,.95,4,1.1,(o,x,y,z,i)=>{const f=moving(o,'spinz',x,y+(i%2)*.28,z,2);for(let j=0;j<3;j++){const a=box(f,glow(0xe0f2fe,.8),0,0,0,.24,.025,.02);a.rotation.z=j*Math.PI/3;}for(let j=0;j<6;j++){const a=j*Math.PI/3;ball(f,glow(0x7dd3fc,.8),Math.cos(a)*.12,Math.sin(a)*.12,0,.022,.022,.015,0);}});
+  const fr=tor(g,soft(0xbae6fd,.6,.5),0,.04,.04,.82,.05);fr.rotation.x=Math.PI/2;
+ },
+ // АЛХИМИЯ: каменная лягушка с лавовым тиглем, из которого вылетает золото
+ magma(g,k){
+  const sk=skinMat(Object.assign({},k.s,{pat:'n'}),{flatShading:true,roughness:.85}),bl=glow(k.o.belly,.55),ac=glow(k.o.acc,.65),rock=M(0x292524,{flatShading:true,roughness:.95}),lava=glow(0xff7a00,1.1),au=metal(0xfacc15,.2);
+  const{surf,T}=frogBody(g,{skin:sk,belly:bl,acc:rock,eye:{iris:glow(0xfde047,1.2),white:glow(0xf97316,.8),lid:rock}});
+  const on=(a,b)=>[T.x+T.rx*1.01*Math.cos(b)*Math.sin(a),T.y+T.ry*1.01*Math.sin(b),T.z+T.rz*1.01*Math.cos(b)*Math.cos(a)];
+  for(const s of [-1,1]){tube(g,lava,[on(s*1.9,.55),on(s*1.55,.3),on(s*1.25,.55),on(s*.8,.25),on(s*.5,.5)],.028);tube(g,lava,[on(s*1.55,.3),on(s*1.6,-.05),on(s*1.25,-.12)],.022);
+   const p=part(g,G('dod',()=>new THREE.DodecahedronGeometry(1)),rock,s*.5,.66,-.06);p.scale.set(.17,.14,.19);
+   for(const [y,z,r] of [[1.11,-.3,.08],[1.06,-.14,.07]]){const q=part(g,G('dod',()=>new THREE.DodecahedronGeometry(1)),rock,s*.33,y,z);q.scale.setScalar(r);}}
+  cyl(g,rock,0,.93,.3,.2,.38,.36,9);cyl(g,lava,0,1.11,.3,.19,.19,.03,9);
+  for(const [x,z,l] of [[-.17,-.1,.2],[.18,.05,.27],[.02,.2,.16]])limb(g,lava,[x,1.11,.3+z],[x*1.6,1.11-l,.3+z*1.6],.045,.025);
+  const bub=moving(g,'flicker',0,1.14,.3,7,.35);ball(bub,glow(0xfde047,1),0,0,0,.12,.09,.12);
+  flame(g,.08,1.14,.34,.26,13,2);
+  orbit(g,1.32,.6,4,1.7,(o,x,y,z,i)=>{const n=moving(o,'bob',x,y,z,3,.12,i*1.6);if(i%2)coinMesh(n,0,0,0,.09);else{const q=part(n,G('dod',()=>new THREE.DodecahedronGeometry(1)),au);q.scale.setScalar(.075);}});
+ },
+ // РОЙ: пушистая полосатая пчела-лягушка со свитой
+ bee(g,k){
+  const y=M(k.o.body,{roughness:.8}),bk=M(k.o.acc,{roughness:.8}),yy=M(k.s===k.o?k.o.body:k.s.body,{roughness:.8}),st=skinMat(Object.assign({},k.s,{pat:'n'}),{roughness:.8}),sd=skinMat({body:k.s.pcol,pat:'n',pcol:k.s.pcol},{roughness:.8}),bl=M(k.o.belly),fur=M(0xfffbeb,{roughness:1}),wing=M(0xe0f2fe,{transparent:true,opacity:.55,depthWrite:false,emissive:0x7dd3fc,emissiveIntensity:.35,side:THREE.DoubleSide});
+  frogBody(g,{skin:st,belly:bl,acc:bk,legMat:bk,armMat:bk,torso:false,blush:1,eye:{iris:M(0x111827),r:.2,lid:st}});
+  ball(g,st,0,.5,.02,.55,.4,.34,2);
+  for(const [z,r,m] of [[.24,.55,sd],[.43,.53,st],[.61,.45,sd],[.77,.33,st],[.9,.19,sd]])ball(g,m,0,.5+(z-.2)*.08,z,r,r*.76,.14,2);
+  spike(g,bk,[0,.57,.96],[0,.62,1.24],.09,8);
+  for(let i=0;i<13;i++){const a=-2.1+i/12*4.2;ball(g,fur,Math.sin(a)*.47,.52+Math.cos(a)*.34,.02,.1,.1,.1,0);}
+  for(const s of [-1,1]){tube(g,bk,[[s*.11,.93,-.45],[s*.14,1.22,-.55],[s*.28,1.4,-.6]],.022);ball(g,bk,s*.29,1.41,-.6,.075);
+   const w=moving(g,'flap',s*.24,.86,.12,38,s*.5);const a=ball(w,wing,s*.42,.12,.04,.46,.025,.24);a.rotation.z=s*.3;a.rotation.y=-s*.3;const b=ball(w,wing,s*.34,.02,.36,.3,.022,.16);b.rotation.z=s*.12;b.rotation.y=-s*.65;}
+  orbit(g,.95,1.02,4,2.6,(o,x,yy2,z,i)=>{const q=moving(o,'bob',x,yy2,z,7,.14,i*1.7);ball(q,y,0,0,0,.08,.08,.11,0);ball(q,bk,0,0,0,.084,.084,.03,0);ball(q,bk,0,0,-.11,.055,.055,.05,0);for(const s of [-1,1])ball(q,wing,s*.08,.08,0,.08,.012,.05,0);});
+ },
+ // ТРИ ЩИТА: ограненный самоцвет с тремя кристальными щитами за спиной
+ crystal(g,k){
+  const sk=facet(k.o.body,.28),bl=facet(k.o.belly,.15),ac=facet(k.o.acc,.4),pk=facet(0xf0abfc,.4),cy=facet(0x67e8f9,.5),wh=M(0xffffff,{emissive:0xffffff,emissiveIntensity:.5});
+  const pat=skinMat(k.s,{flatShading:true,metalness:.5,roughness:.14,emissive:0x4c1d95,emissiveIntensity:.3});
+  const ico=(m,x,y,z,sx,sy,sz)=>{const o=part(g,G('ico1',()=>new THREE.IcosahedronGeometry(1,0)),m,x,y,z);o.scale.set(sx,sy,sz);return o;};
+  ico(pat,0,.47,.14,.62,.43,.66);ico(sk,0,.64,-.28,.57,.36,.42);ico(bl,0,.43,-.3,.45,.24,.38);
+  for(const s of [-1,1]){
+   gem(g,ac,s*.31,.95,-.3,.2,.27,.2);ico(wh,s*.31,.96,-.45,.11,.11,.08);gem(g,M(0x1e1b4b),s*.31,.96,-.54,.04,.08,.03);
+   limb(g,sk,[s*.4,.45,-.3],[s*.55,.12,-.48],.11,.07,false,4);gem(g,pk,s*.57,.08,-.55,.17,.08,.17);
+   gem(g,ac,s*.57,.35,.33,.2,.25,.38).rotation.x=-.4;gem(g,pk,s*.71,.08,.1,.18,.08,.28);
+  }
+  for(const [x,z,h,m] of [[0,.3,.62,cy],[-.24,.46,.44,pk],[.24,.44,.48,ac],[0,.66,.34,pk]])gem(g,m,x,.86+h*.3,z,.11,h*.6,.11).rotation.z=-x*.8;
+  gem(g,wh,0,.47,-.7,.1,.14,.06);tor(g,ac,0,.47,-.68,.17,.022);
+  orbit(g,.72,1.02,3,1.0,(o,x,y,z,i)=>{const sh=new THREE.Group();sh.position.set(x,y,z);sh.rotation.y=Math.atan2(x,z);o.add(sh);const m=[cy,ac,pk][i];const h=cyl(sh,M([0x67e8f9,0xc084fc,0xf0abfc][i],{transparent:true,opacity:.6,depthWrite:false,emissive:[0x0891b2,0x7c3aed,0xa21caf][i],emissiveIntensity:.8}),0,0,0,.22,.22,.035,6);h.rotation.x=Math.PI/2;tor(sh,m,0,0,0,.22,.022);gem(sh,wh,0,0,.03,.045,.08,.02);});
+ },
+ // РЫВОК: лягушка-акула с зубастой пастью и плавниками
+ shark(g,k){
+  const sk=skinMat(k.s,{metalness:.25,roughness:.35}),bl=M(k.o.belly),ac=M(k.o.acc,{metalness:.2,roughness:.4}),wh=M(0xffffff,{roughness:.3}),gum=M(0x7f1d1d),cy=glow(0x36d9ed,.8);
+  frogBody(g,{skin:sk,belly:bl,acc:ac,mouth:false,torso:{rx:.52,ry:.4,rz:.66},head:{rx:.55,ry:.35},eye:{x:.34,y:.92,iris:M(0x0f172a),white:M(0xfff3cf),lid:sk}});
+  const mz=-.64;ball(g,gum,0,.53,mz,.33,.12,.09);
+  for(let i=-3;i<=3;i++){const x=i*.085,z=mz-.085+i*i*.008;spike(g,wh,[x,.65-Math.abs(i)*.007,z],[x,.53,z-.02],.038,4);if(i<3)spike(g,wh,[x+.042,.41+Math.abs(i)*.006,z],[x+.042,.51,z-.02],.032,4);}
+  const fin=(p,m,pts,d)=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i+=2)s.quadraticCurveTo(pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1]);const o=part(p,new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.025,curveSegments:8}),m);return o;};
+  const df=fin(g,sk,[[-.36,0],[-.08,.14],[.2,.72],[.16,.3],[.4,0]],.08);df.rotation.y=-Math.PI/2;df.position.set(.04,.78,.1);
+  for(const s of [-1,1]){const f=spike(g,ac,[s*.45,.52,-.02],[s*1.02,.22,.34],.17,6);f.scale.z=.3;for(let j=0;j<3;j++){const q=box(g,cy,s*(.535-j*.006),.6,-.12+j*.1,.025,.18,.028);q.rotation.z=s*.3;}}
+  const t=moving(g,'sway',0,.5,.66,5,.4);spike(t,sk,[0,0,-.1],[0,.1,.46],.22,8);const tf=fin(t,ac,[[0,0],[.14,.22],[.44,.58],[.26,.18],[.24,0],[.28,-.14],[.36,-.3],[.14,-.18],[0,0]],.05);tf.rotation.y=-Math.PI/2;tf.position.set(.025,.1,.3);
+  const wk=moving(g,'flicker',0,.05,.1,5,.08);tor(wk,soft(0x7dd3fc,.65,.6),0,0,0,.84,.028).rotation.x=Math.PI/2;
+ },
+ // МЕГАБОТ: угловатый боевой робот с кулаками и реактором
+ robot(g,k){
+  const sk=skinMat(k.s,{metalness:.75,roughness:.3}),ac=metal(k.o.acc,.3),or=M(k.o.belly,{metalness:.5,roughness:.35}),st=metal(0x94a3b8,.2),cy=glow(0x22d3ee,1.2),red=glow(0xef4444,1.3);
+  box(g,sk,0,.54,.12,.98,.5,.82);box(g,or,0,.56,-.3,.62,.34,.06);box(g,ac,0,.26,.12,.72,.14,.7);
+  box(g,sk,0,.88,-.22,.86,.3,.6);box(g,ac,0,.9,-.54,.74,.16,.05);for(const s of [-1,1]){box(g,cy,s*.21,.91,-.57,.22,.09,.03);box(g,ac,s*.33,1.09,-.27,.26,.14,.34);box(g,cy,s*.33,1.09,-.45,.18,.07,.02);}
+  box(g,ac,0,.72,-.54,.52,.08,.06);for(let i=-2;i<=2;i++)box(g,st,i*.1,.72,-.575,.04,.07,.02);
+  const core=moving(g,'spinz',0,.52,-.37,3);tor(core,st,0,0,0,.15,.03);for(let i=0;i<3;i++)box(core,cy,0,0,0,.27,.045,.03).rotation.z=i*Math.PI/3;ball(core,cy,0,0,-.02,.07,.07,.04);
+  for(const s of [-1,1]){
+   box(g,or,s*.68,.76,.04,.34,.26,.5);box(g,ac,s*.68,.92,.04,.26,.08,.4);
+   limb(g,st,[s*.66,.66,-.04],[s*.7,.36,-.32],.075,.075);box(g,sk,s*.71,.22,-.45,.32,.34,.36);box(g,ac,s*.71,.22,-.65,.28,.22,.05);for(let i=-1;i<=1;i++)box(g,st,s*.71+i*.09,.22,-.69,.06,.18,.05);
+   box(g,ac,s*.55,.36,.42,.26,.42,.36);box(g,sk,s*.58,.09,.36,.38,.18,.6);box(g,cy,s*.58,.11,.05,.28,.05,.02);
+   cyl(g,ac,s*.28,.98,.42,.09,.11,.5,10);cyl(g,red,s*.28,1.24,.42,.07,.07,.03,10);
+   const sm=moving(g,'bob',s*.28,1.4,.42,4,.09,s*1.5);ball(sm,soft(0x94a3b8,.45),0,0,0,.09,.09,.09,0);ball(sm,soft(0xcbd5e1,.3),.04,.16,.03,.12,.11,.12,0);
+  }
+  limb(g,st,[0,1.02,-.1],[0,1.38,-.04],.02,.02);const an=moving(g,'spin',0,1.42,-.04,4);box(an,st,0,0,0,.3,.035,.035);ball(an,red,-.16,0,0,.05);ball(an,cy,.16,0,0,.05);
+ },
+ // ЧЁРНАЯ ДЫРА: космическая лягушка со звёздами внутри и воронкой за спиной
+ galaxy(g,k){
+  const sk=skinMat(Object.assign({},k.s,{pat:'stars'}),{metalness:.5,roughness:.2,emissive:0x2b1065,emissiveIntensity:.75}),bl=M(k.o.belly,{metalness:.7,roughness:.2,emissive:0x1e1b4b,emissiveIntensity:.6}),ac=glow(k.o.acc,.9),aq=glow(0x4cf7ff,1.7),mg=glow(0xff42d6,1.5),wh=glow(0xffffff,1);
+  frogBody(g,{skin:sk,belly:bl,acc:ac,mouth:false,torso:{rx:.57,ry:.39},eye:{white:M(0x020617),iris:aq,pupil:M(0x020617),lid:ac,r:.2,y:.93}});
+  tube(g,mg,[[-.25,.59,-.62],[-.1,.54,-.67],[0,.57,-.68],[.1,.54,-.67],[.25,.59,-.62]],.02);
+  for(const s of [-1,1]){gem(g,aq,s*.36,.46,-.56,.04,.09,.03);gem(g,mg,s*.57,.4,.3,.04,.1,.1);spike(g,ac,[s*.4,1.04,-.24],[s*.68,1.46,.04],.07,5);ball(g,wh,s*.69,1.48,.05,.045);}
+  for(const [x,y,z] of [[-.3,.79,.15],[.34,.75,.32],[-.12,.8,.52],[.2,.85,-.02],[.02,.9,-.45]])gem(g,wh,x,y,z,.035,.035,.035);
+  const bh=new THREE.Group();bh.position.set(0,1.3,.42);bh.rotation.x=-.45;g.add(bh);ball(bh,M(0x000000,{roughness:1}),0,0,0,.24,.24,.24,2);tor(bh,wh,0,0,0,.26,.018);
+  [[.36,.05,aq,3.6,0],[.47,.04,mg,-2.6,.16],[.57,.022,ac,2,-.14]].forEach(([R,r,m,sp,tx])=>{const w=new THREE.Group();w.rotation.x=Math.PI/2+tx;bh.add(w);const q=moving(w,'spinz',0,0,0,sp);tor(q,m,0,0,0,R,r,4.6);ball(q,wh,R,0,0,r*1.5,r*1.5,r*1.5,0);});
+  orbit(g,.66,1.02,3,1.1,(o,x,y,z,i)=>{const c=[0x38bdf8,0xf97316,0xc084fc][i];ball(o,glow(c,.6),x,y+i*.12,z,.1-i*.012);if(i===1)tor(o,aq,x,y+i*.12,z,.16,.012).rotation.x=1.25;});
+  const st=moving(g,'spin',0,.8,0,-.7);for(let i=0;i<22;i++){const a=i*2.4,r=.8+(i%5)*.09;gem(st,i%2?aq:mg,Math.cos(a)*r,Math.sin(i*1.7)*.62,Math.sin(a)*r,.022,.05,.022);}
+ }
+};
+
+function animFrog(root,t){
+  const list=root.userData.anims;if(!list)return;
+  for(const g of list){const a=g.userData.anim,b=g.userData.base,w=t*a.speed+a.ph;
+    if(a.type==='spin')g.rotation.y=b.ry+w;
+    else if(a.type==='spinz')g.rotation.z=b.rz+w;
+    else if(a.type==='flap')g.rotation.z=b.rz+Math.sin(w)*a.amp;
+    else if(a.type==='sway')g.rotation.y=b.ry+Math.sin(w)*a.amp;
+    else if(a.type==='bob')g.position.y=b.y+Math.sin(w)*a.amp;
+    else if(a.type==='flicker')g.scale.setScalar(1+Math.sin(w)*a.amp*.6+Math.sin(w*2.3)*a.amp*.4);
+    else if(a.type==='spark'){g.visible=Math.sin(w)+Math.sin(w*.37)>-.3;g.scale.y=Math.sin(w*.53)>0?1:-1*a.amp;}
+  }
+}
+// склейка с сохранением подвижных групп (в том числе вложенных)
+function bakeAnimated(src,anims){
+  const movers=[];
+  (function find(o){for(const c of o.children){if(c.userData.anim)movers.push(c);else find(c);}})(src);
+  src.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(src.matrixWorld).invert(),kept=movers.map(m=>{
+    const rel=new THREE.Matrix4().multiplyMatrices(inv,m.parent.matrixWorld);m.parent.remove(m);return[m,rel];});
+  const out=bake(src);
+  for(const[m,rel]of kept){
+    const pos=m.position.clone(),rot=m.rotation.clone(),an=m.userData.anim;m.position.set(0,0,0);m.rotation.set(0,0,0);
+    const g=bakeAnimated(m,anims);g.position.copy(pos);g.rotation.copy(rot);g.userData.anim=an;g.userData.base={y:pos.y,ry:rot.y,rz:rot.z};anims.push(g);
+    const holder=new THREE.Group();rel.decompose(holder.position,holder.quaternion,holder.scale);holder.add(g);out.add(holder);
+  }
+  return out;
+}
 function buildFrogBase(sid,pid){
-  const s=paintedSkin(SKINS.find(x=>x.id===sid)||SKINS[0],pid),root=new THREE.Group(),fb=new THREE.Group();root.add(fb);
-  const bm=new THREE.MeshStandardMaterial({map:mkTex(s.body,s.pat,s.pcol),roughness:.4,metalness:s.met||.05,transparent:true,opacity:s.ghost?.68:1,emissive:s.ghost?0x38bdf8:0,emissiveIntensity:s.ghost?.35:0});
-  const am=new THREE.MeshStandardMaterial({color:s.acc,roughness:.45,metalness:s.met||.05,transparent:true,opacity:s.ghost?.75:1});
-  const blm=new THREE.MeshStandardMaterial({color:s.belly,roughness:.6,transparent:true,opacity:s.ghost?.65:1});
-  const ewm=new THREE.MeshStandardMaterial({color:s.dragon?0xfacc15:s.ghost?0x38bdf8:0xffffff});
-  if(!s.galaxy&&!s.crystal){const bMesh=mkB(1.1,.65,1.2,bm,0,.45,0);bMesh.castShadow=true;fb.add(bMesh,mkB(.95,.2,1.05,blm,0,.18,0));}
-  if(!s.galaxy&&!s.crystal)[-.32,.32].forEach(xo=>{
-    const g=new THREE.Group();g.add(mkB(.32,.32,.32,am,0,0,0),mkB(.24,.24,.1,ewm,0,0,-.14),mkB(.12,.12,.12,eyP,0,0,-.16));g.position.set(xo,.85,-.35);fb.add(g);
-    if(s.horns){const h=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,4),am);h.position.set(xo,1.15,-.32);h.rotation.x=-.2;fb.add(h);}
-  });
-  if(!s.galaxy&&!s.crystal)[[-.62,-.35,0],[.62,-.35,0],[-.65,.35,1],[.65,.35,1]].forEach(([x,z,bk])=>{const m=mkB(bk?.28:.22,bk?.25:.35,bk?.6:.25,am,x,.15,z+(bk?.15:0));m.castShadow=true;fb.add(m);});
-  if(s.cyber){
-    fb.add(mkB(.55,.35,.6,mDark,0,.82,.12),mkB(.35,.15,.4,nMat,0,.98,.12),mkB(1.06,.26,.22,mDark,0,.85,-.42),mkB(.96,.1,.24,rLzMat,0,.85,-.43),mkB(.8,.16,.35,mDark,0,.28,-.52),mkB(.06,.55,.06,mDark,.42,1.15,0),mkB(.14,.14,.14,rLzMat,.42,1.45,0));
-    [-.62,.62].forEach(x=>fb.add(mkB(.32,.32,.55,mDark,x,.62,-.1),mkB(.34,.08,.45,nMat,x,.75,-.1)));
-  }
-  if(s.samurai){
-    fb.add(mkB(1.05,.22,1.05,mDark,0,.85,-.08),mkB(.18,.22,.12,rLzMat,0,1.02,-.58));
-    [-1,1].forEach(d=>{const h=mkB(.1,.55,.08,gldMat,d*.35,1.15,-.55);h.rotation.z=-d*.45;fb.add(h);});
-    const kat=mkB(.08,.1,1.45,mDark,0,.85,.15);kat.rotation.set(.35,0,.65);fb.add(kat);
-  }
-  if(s.dragon){
-    const hornMat=new THREE.MeshStandardMaterial({color:0xfbbf24,metalness:.3});for(let i=0;i<3;i++){const sp=new THREE.Mesh(new THREE.ConeGeometry(.14,.38,5),hornMat);sp.position.set(0,.95,-.3+i*.34);sp.rotation.x=Math.PI;fb.add(sp);}
-    [-.52,.52].forEach(x=>{const wing=mkB(.12,.62,.8,new THREE.MeshStandardMaterial({color:0x7f1d1d,side:THREE.DoubleSide}),x,.72,.12);wing.rotation.z=x<0?.55:-.55;fb.add(wing);});const snout=mkB(.62,.22,.32,new THREE.MeshStandardMaterial({color:0xf59e0b}),0,.58,-.68);fb.add(snout);
-  }
-  if(s.ghost){const hb=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.06,16),mDark);hb.position.set(0,.86,-.05);const ht=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.42,16),mDark);ht.position.set(0,1.08,-.05);fb.add(hb,ht);}
-  if(s.king){const royal=new THREE.MeshStandardMaterial({color:0x7f1d1d,metalness:.35,roughness:.4});fb.add(mkB(1.28,.3,1.22,royal,0,.68,.08),mkB(.78,.16,.82,new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.65}),0,.88,-.02));const cape=mkB(.9,.08,.82,new THREE.MeshStandardMaterial({color:0x991b1b}),0,.62,.62);cape.rotation.x=-.15;fb.add(cape);const cr=new THREE.Mesh(new THREE.CylinderGeometry(.4,.32,.24,7),gldMat);cr.position.set(0,1.02,-.08);fb.add(cr);for(let i=0;i<3;i++){const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.12),new THREE.MeshStandardMaterial({color:[0x22d3ee,0xef4444,0xa78bfa][i],emissive:[0x0891b2,0x991b1b,0x6d28d9][i],emissiveIntensity:.6}));gem.position.set((i-1)*.22,1.18,-.08);fb.add(gem);}}
-  if(s.ninja){const hoodMat=new THREE.MeshStandardMaterial({color:0x09090b,roughness:.92}),red=new THREE.MeshStandardMaterial({color:0xdc2626,emissive:0x7f1d1d,emissiveIntensity:.25});const hood=new THREE.Mesh(new THREE.SphereGeometry(.62,16,12),hoodMat);hood.scale.set(1,.78,.92);hood.position.set(0,.95,.02);fb.add(hood,mkB(.94,.28,.2,hoodMat,0,.73,-.57),mkB(.72,.07,.09,red,0,.82,-.7));for(let x of [-.24,.24]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xff3333}));eye.position.set(x,.84,-.76);fb.add(eye);}const scarf=mkB(.2,.12,1.35,red,-.65,.68,.45);scarf.rotation.z=-.25;fb.add(scarf);}
-  if(s.turtle){const shell=new THREE.Mesh(new THREE.SphereGeometry(.72,8,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x854d0e,roughness:.82}));shell.position.set(0,.68,.08);shell.scale.set(1,.68,1.08);fb.add(shell);fb.add(mkB(.18,.16,.18,new THREE.MeshStandardMaterial({color:0xfde68a}),0,.68,-.62));for(let x of [-.48,.48])for(let z of [-.42,.48])fb.add(mkB(.25,.18,.28,new THREE.MeshStandardMaterial({color:0x3f8f46}),x,.2,z));}
-  if(s.phoenix){[-1,1].forEach(d=>{const wing=mkB(.18,.48,.82,new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0x7c2d12,emissiveIntensity:.2}),d*.62,.62,.05);wing.rotation.z=d*.35;fb.add(wing);});}
-  if(s.astronaut){const dome=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0x93c5fd,metalness:.35,roughness:.12,transparent:true,opacity:.55}));dome.position.set(0,1.02,-.25);dome.scale.set(1.2,.72,1);fb.add(dome,mkB(.7,.12,.22,gldMat,0,.48,.58));}
-  if(s.shark){
-    const skin=new THREE.MeshStandardMaterial({color:0x45677d,metalness:.28,roughness:.38}),dark=new THREE.MeshStandardMaterial({color:0x172c3a,metalness:.2,roughness:.4}),white=new THREE.MeshStandardMaterial({color:0xe8f5f7,roughness:.55}),cyan=new THREE.MeshStandardMaterial({color:0x36d9ed,emissive:0x087e99,emissiveIntensity:.7});
-    // Streamlined shark-shaped armored hood, pale jaw and recognizable fins
-    const hood=new THREE.Mesh(new THREE.SphereGeometry(.69,28,18),skin);hood.scale.set(.88,.57,1.42);hood.position.set(0,.84,.02);fb.add(hood);
-    const snout=new THREE.Mesh(new THREE.ConeGeometry(.39,.9,7),skin);snout.rotation.x=-Math.PI/2;snout.position.set(0,.66,-.83);fb.add(snout);
-    const jaw=new THREE.Mesh(new THREE.SphereGeometry(.34,20,12),white);jaw.scale.set(.9,.17,.9);jaw.position.set(0,.47,-.77);fb.add(jaw);
-    const dorsalShape=new THREE.Shape();dorsalShape.moveTo(-.38,0);dorsalShape.quadraticCurveTo(-.12,.12,.02,.72);dorsalShape.quadraticCurveTo(.2,.36,.42,0);dorsalShape.closePath();const dorsal=new THREE.Mesh(new THREE.ExtrudeGeometry(dorsalShape,{depth:.12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.04}),dark);dorsal.position.set(-.06,1.22,.02);dorsal.rotation.y=Math.PI/2;fb.add(dorsal);
-    for(const side of [-1,1]){const fin=new THREE.Mesh(new THREE.ConeGeometry(.16,.72,5),dark);fin.position.set(side*.69,.42,.18);fin.rotation.z=side*-1.12;fin.rotation.x=.12;fb.add(fin);const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshBasicMaterial({color:0xfff3cf}));eye.position.set(side*.48,.93,-.48);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.04,12,8),new THREE.MeshBasicMaterial({color:0x07131d}));pupil.position.set(side*.51,.93,-.535);fb.add(eye,pupil);for(let j=0;j<3;j++){const g=new THREE.Mesh(new THREE.BoxGeometry(.025,.2,.035),cyan);g.position.set(side*(.52+j*.045),.67,-.28+j*.08);g.rotation.z=side*.18;fb.add(g);}}
-    const tail=new THREE.Group();for(const side of [-1,1]){const lobe=new THREE.Mesh(new THREE.ConeGeometry(.19,.72,5),skin);lobe.position.set(side*.16,.62,.78);lobe.rotation.z=side*-.42;tail.add(lobe);}tail.position.z=.05;fb.add(tail);
-    const stripe=new THREE.Mesh(new THREE.TorusGeometry(.52,.025,8,40),cyan);stripe.position.set(0,.66,.08);stripe.rotation.x=Math.PI/2;fb.add(stripe);
-  }
-  if(s.robot){const armor=new THREE.MeshStandardMaterial({color:0x0f172a,metalness:.95,roughness:.18}),neon=new THREE.MeshStandardMaterial({color:0x22d3ee,emissive:0x0891b2,emissiveIntensity:1.1});fb.add(mkB(1.34,.34,1.2,armor,0,.78,.02),mkB(.8,.3,.22,neon,0,.94,-.58),mkB(.28,.72,.28,armor,0,1.23,.05));for(let x of [-.76,.76]){fb.add(mkB(.32,.72,.4,armor,x,.62,.12),mkB(.38,.18,.4,neon,x,.28,.12));}for(let z of [-.45,.45])fb.add(mkB(.18,.48,.18,neon,0,.3,z));}
-  if(s.galaxy){
-    // Эксклюзивная ГАЛАКТИЧЕСКАЯ ЛЯГУШКА: самостоятельный силуэт без обычной зелёной геометрии.
-    const armor=new THREE.MeshStandardMaterial({color:0x080d28,metalness:.92,roughness:.16,emissive:0x17104a,emissiveIntensity:.75});
-    const nebula=new THREE.MeshStandardMaterial({color:0x5620a8,metalness:.72,roughness:.2,emissive:0x7c20d8,emissiveIntensity:1.05});
-    const aqua=new THREE.MeshStandardMaterial({color:0x4cf7ff,metalness:.35,roughness:.18,emissive:0x00cfff,emissiveIntensity:2.4});
-    const magenta=new THREE.MeshStandardMaterial({color:0xff42d6,metalness:.4,roughness:.2,emissive:0xd000a8,emissiveIntensity:2.1});
-    const glass=new THREE.MeshBasicMaterial({color:0x020617});
-    // Низкий бронированный корпус и широкая голова с характерными лягушачьими глазами-линзами.
-    const torso=new THREE.Mesh(new THREE.DodecahedronGeometry(.67,1),armor);torso.scale.set(1.18,.66,1.22);torso.position.set(0,.48,.08);fb.add(torso);
-    const chest=new THREE.Mesh(new THREE.OctahedronGeometry(.34,1),nebula);chest.scale.set(1.15,.9,.5);chest.position.set(0,.55,-.55);fb.add(chest);
-    const core=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),aqua);core.position.set(0,.58,-.79);fb.add(core);
-    const coreRing=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,8,48),magenta);coreRing.position.copy(core.position);coreRing.rotation.x=.25;fb.add(coreRing);
-    for(const side of [-1,1]){
-      const eyeMount=new THREE.Mesh(new THREE.CylinderGeometry(.22,.27,.2,8),nebula);eyeMount.rotation.x=Math.PI/2;eyeMount.position.set(side*.43,.94,-.27);fb.add(eyeMount);
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.145,20,16),side<0?aqua:magenta);eye.position.set(side*.43,.98,-.4);fb.add(eye);
-      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),glass);pupil.position.set(side*.43,.99,-.53);fb.add(pupil);
-      const leg=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,0),armor);leg.scale.set(.9,.55,1.35);leg.position.set(side*.56,.18,.38);fb.add(leg);
-      const knee=new THREE.Mesh(new THREE.OctahedronGeometry(.13),side<0?aqua:magenta);knee.position.set(side*.67,.27,.18);fb.add(knee);
-      const arm=new THREE.Mesh(new THREE.ConeGeometry(.17,.58,6),nebula);arm.position.set(side*.78,.53,-.02);arm.rotation.z=side*-1.05;fb.add(arm);
-      const claw=new THREE.Mesh(new THREE.ConeGeometry(.095,.3,5),side<0?aqua:magenta);claw.position.set(side*.95,.28,-.19);claw.rotation.z=side*-.8;fb.add(claw);
-    }
-    // Большой парящий обруч и отдельная дуга-орбита.
-    const halo=new THREE.Mesh(new THREE.TorusGeometry(.91,.065,10,72),aqua);halo.position.set(0,1.12,.12);halo.rotation.set(.9,.15,.18);fb.add(halo);
-    const orbit=new THREE.Mesh(new THREE.TorusGeometry(1.12,.028,8,72),magenta);orbit.position.set(0,.58,.05);orbit.rotation.set(.35,.2,.95);fb.add(orbit);
-    const crest=new THREE.Mesh(new THREE.ConeGeometry(.23,.48,5),nebula);crest.position.set(0,1.22,.25);crest.rotation.x=-.25;fb.add(crest);
-    // Кристаллические осколки вокруг корпуса.
-    for(let k=0;k<13;k++){const a=k*Math.PI*2/13,r=.88+(k%3)*.09;const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.075+(k%3)*.025),k%2?aqua:magenta);shard.position.set(Math.cos(a)*r,.58+Math.sin(k*2.4)*.43,.12+Math.sin(a)*.7);fb.add(shard);}
-    const backCore=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),new THREE.MeshBasicMaterial({color:0x7c3aed,wireframe:true}));backCore.position.set(0,.65,.63);fb.add(backCore);
-  }
-  if(s.crystal){
-    // КРИСТАЛЬНАЯ ЛЯГУШКА: отдельный силуэт, без обычной базовой модели.
-    const ice=new THREE.MeshPhysicalMaterial({color:0xbaf7ff,metalness:.42,roughness:.16,clearcoat:1,clearcoatRoughness:.08,emissive:0x075985,emissiveIntensity:.35,flatShading:true});
-    const cyan=new THREE.MeshPhysicalMaterial({color:0x22d3ee,metalness:.55,roughness:.12,clearcoat:1,emissive:0x0891b2,emissiveIntensity:.65,flatShading:true});
-    const violet=new THREE.MeshPhysicalMaterial({color:0x8b5cf6,metalness:.55,roughness:.16,clearcoat:1,emissive:0x6d28d9,emissiveIntensity:.5,flatShading:true});
-    const pink=new THREE.MeshPhysicalMaterial({color:0xf0abfc,metalness:.48,roughness:.14,clearcoat:1,emissive:0xa21caf,emissiveIntensity:.45,flatShading:true});
-    const white=new THREE.MeshBasicMaterial({color:0xffffff});
-    const dark=new THREE.MeshStandardMaterial({color:0x312e81,metalness:.55,roughness:.22});
-    // Приземистое гранёное туловище и отдельная крупная голова.
-    const torso=new THREE.Mesh(new THREE.IcosahedronGeometry(.68,1),ice);torso.scale.set(1.12,.72,1.32);torso.position.set(0,.48,.22);fb.add(torso);
-    const head=new THREE.Mesh(new THREE.DodecahedronGeometry(.56,1),cyan);head.scale.set(1.18,.78,1.02);head.position.set(0,.78,-.38);fb.add(head);
-    const jaw=new THREE.Mesh(new THREE.OctahedronGeometry(.34,1),violet);jaw.scale.set(1.45,.48,.8);jaw.position.set(0,.48,-.76);fb.add(jaw);
-    // Широкая призматическая спинка из крупных граней.
-    for(let i=0;i<7;i++){
-      const x=(i-3)*.22,gem=new THREE.Mesh(new THREE.OctahedronGeometry(.23+(i%3)*.035,1),i%3===0?pink:(i%3===1?violet:cyan));
-      gem.scale.set(.72,1.55,.8);gem.position.set(x,1.02+(i%2)*.08,.34+Math.abs(i-3)*.025);gem.rotation.z=(i-3)*-.09;fb.add(gem);
-    }
-    // Два высоких глаза на кристальных стебельках — характерная лягушачья форма.
-    for(const side of [-1,1]){
-      const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.075,.11,.34,6),violet);stalk.position.set(side*.34,1.12,-.42);stalk.rotation.z=side*-.18;fb.add(stalk);
-      const socket=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,1),pink);socket.position.set(side*.39,1.28,-.47);fb.add(socket);
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),white);eye.position.set(side*.39,1.29,-.63);fb.add(eye);
-      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.048,12,10),dark);pupil.position.set(side*.39,1.29,-.724);fb.add(pupil);
-      // Передние лапы и широкие задние ступни.
-      const arm=new THREE.Mesh(new THREE.OctahedronGeometry(.24,1),side<0?cyan:pink);arm.scale.set(.8,.65,1.35);arm.position.set(side*.66,.34,-.38);fb.add(arm);
-      const hand=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),white);hand.scale.set(1.3,.5,1.6);hand.position.set(side*.76,.2,-.64);fb.add(hand);
-      const thigh=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,0),side<0?violet:cyan);thigh.scale.set(1.15,.65,1.45);thigh.position.set(side*.58,.22,.68);fb.add(thigh);
-      const foot=new THREE.Mesh(new THREE.OctahedronGeometry(.25,0),pink);foot.scale.set(1.5,.48,1.25);foot.position.set(side*.7,.13,.95);fb.add(foot);
-    }
-    // Светящееся ядро на груди и крупный кристалл-хвост.
-    const chest=new THREE.Mesh(new THREE.OctahedronGeometry(.25,1),white);chest.position.set(0,.58,-.91);chest.scale.set(1,1.15,.7);fb.add(chest);
-    const coreRing=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,8,40),cyan);coreRing.position.set(0,.58,-.9);fb.add(coreRing);
-    const tail=new THREE.Mesh(new THREE.OctahedronGeometry(.31,1),pink);tail.scale.set(.7,.8,2.15);tail.position.set(0,.42,1.24);tail.rotation.x=-.28;fb.add(tail);
-    // Острые боковые кристаллы завершают силуэт.
-    for(const side of [-1,1]){const spike=new THREE.Mesh(new THREE.ConeGeometry(.16,.58,5),side<0?cyan:violet);spike.position.set(side*.83,.72,.28);spike.rotation.z=side*-1.05;spike.rotation.x=-.25;fb.add(spike);}
-  }
-  if(s.slime){const drop=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshStandardMaterial({color:0xbbf7d0,transparent:true,opacity:.75}));drop.position.set(0,1.12,.22);fb.add(drop);}
+  const o=SKINS.find(x=>x.id===sid)||SKINS[0],s=paintedSkin(o,pid),root=new THREE.Group(),fb=new THREE.Group();root.add(fb);
+  FROGS[o.id](fb,{s,o});
   return{root,fb};
 }
 
+const paintedMats=new Map();
 function buildFrog(sid,pid,acc){
   pid=pid||skinPaint[sid]||'orig';const o=buildFrogBase(sid,pid),p=findPaint(sid,pid);
-  if(p&&p.c){const done=new Map();o.fb.traverse(m=>{if(!m.isMesh||m.material.map)return;let c=done.get(m.material);if(!c){c=m.material.clone();const h=c.color.getHex(),r=h>>16&255,g=h>>8&255,b=h&255,l=r*.3+g*.59+b*.11;if(l>20&&l<235){c.color.setHex(mapHex(h,p));if(c.emissive&&c.emissive.getHex())c.emissive.setHex(mapHex(c.emissive.getHex(),p));}done.set(m.material,c);}m.material=c;});}
-  addAccessories(o.fb,sid,acc||curAcc);const baked=bake(o.fb);o.root.remove(o.fb);o.root.add(baked);return{root:o.root,fb:baked};
+  if(p&&p.c)o.fb.traverse(m=>{if(!m.isMesh||m.material.map)return;const key=m.material.uuid+sid+pid;let c=paintedMats.get(key);
+    if(!c){c=m.material.clone();const h=c.color.getHex(),r=h>>16&255,g=h>>8&255,b=h&255,l=r*.3+g*.59+b*.11;if(l>20&&l<235){c.color.setHex(mapHex(h,p));if(c.emissive&&c.emissive.getHex())c.emissive.setHex(mapHex(c.emissive.getHex(),p));}paintedMats.set(key,c);}
+    m.material=c;});
+  addAccessories(o.fb,sid,acc||curAcc);
+  const anims=[],baked=bakeAnimated(o.fb,anims);o.root.remove(o.fb);o.root.add(baked);o.root.userData.anims=anims;
+  return{root:o.root,fb:baked};
 }
+
+/* ---------- значки гардероба: настоящий рендер модели ---------- */
+let thumbR=null;const thumbs=new Map();
+function thumb(sid,pid){
+  const key=sid+':'+pid,out=document.createElement('canvas');out.width=140;out.height=118;
+  try{
+    if(!thumbs.has(key)){
+      if(!thumbR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(140,118,false);const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(26,140/118,.1,50),l=new THREE.DirectionalLight(0xffffff,.85);l.position.set(3,6,-5);c.position.set(2.1,2.7,-5);c.lookAt(0,.66,0);s.add(new THREE.AmbientLight(0xffffff,.72),l);thumbR={r,s,c};}
+      const m=buildFrog(sid,pid,{}).root;animFrog(m,.6);thumbR.s.add(m);thumbR.r.render(thumbR.s,thumbR.c);
+      const copy=document.createElement('canvas');copy.width=140;copy.height=118;copy.getContext('2d').drawImage(thumbR.r.domElement,0,0,140,118);
+      thumbs.set(key,copy);thumbR.s.remove(m);disposeFrog(m);
+    }
+    out.getContext('2d').drawImage(thumbs.get(key),0,0);
+  }catch(e){console.warn('thumb',e);}
+  return out;
+}
+
 function disposeFrog(root){root.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();});}
 let pObj=buildFrog(cSk),frog=pObj.root,fb=pObj.fb,abilityAura=null;scene.add(frog);
 function attachAbilityAura(){
@@ -973,8 +1298,6 @@ function fireLaser(){
 }
 
 /* ---------- быстрые модели: общая геометрия и склейка ---------- */
-const matCache=new Map();
-function M(color,o){const k=color+JSON.stringify(o||0);if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial(Object.assign({color},o||{})));return matCache.get(k);}
 function bake(group){
   try{
     group.updateMatrixWorld(true);const by=new Map();
@@ -1354,7 +1677,7 @@ function showPreview(){
   else pv.model=buildFrog(selSkin,selPaint,curAcc).root;
   pv.s.add(pv.model);
 }
-function drawPreview(t){if(pv&&pv.model){pv.model.rotation.y=t*1.1;pv.r.render(pv.s,pv.c);}}
+function drawPreview(t){if(pv&&pv.model){animFrog(pv.model,t);pv.model.rotation.y=t*1.1;pv.r.render(pv.s,pv.c);}}
 const rarityColor={'Мифический':'#f0abfc','Легендарный':'#facc15','Эпический':'#c084fc','Редкий':'#60a5fa','Необычный':'#4ade80','Обычный':'#cbd5e1'};
 function setShopTab(t){shopTab=t;if(t==='acc'&&!selAcc)selAcc=ACCS[0].id;showPreview();renderShop();}
 function renderShop(){
@@ -1366,7 +1689,7 @@ function renderShop(){
   const g=document.getElementById('sgrid'),top=g.scrollTop;g.innerHTML='';
   [...SKINS].sort((a,b)=>a.price-b.price).forEach(s=>{
     const own=skinOwned(s.id),c=document.createElement('div');c.className='tile'+(s.id===selSkin?' sel':'')+(own?'':' locked');c.style.setProperty('--r',rarityColor[s.rarity]);
-    c.appendChild(avCvs(paintedSkin(s,skinPaint[s.id])));
+    c.appendChild(thumb(s.id,skinPaint[s.id]||'orig'));
     const n=document.createElement('b');n.textContent=s.name;const p=document.createElement('span');p.innerHTML=s.id===cSk?'✓ надет':own?'открыт':CS+' '+s.price;
     c.append(n,p);c.onclick=()=>{selSkin=s.id;selPaint=skinPaint[s.id]||'orig';showPreview();renderShop();};g.appendChild(c);
   });
@@ -1471,14 +1794,14 @@ const uiCache=new Map();
 function ui(id,prop,val){const k=id+prop;if(uiCache.get(k)===val)return;uiCache.set(k,val);const e=document.getElementById(id);if(prop==='text')e.textContent=val;else if(prop==='html')e.innerHTML=val;else e.style[prop]=val;}
 
 function animate(){
-  requestAnimationFrame(animate);const dt=Math.min(clk.getDelta(),.1);meterFps();if(shOp){drawPreview(performance.now()/1000);return;}if(paused){renderer.render(scene,camera);return;}updW(dt);
+  requestAnimationFrame(animate);const dt=Math.min(clk.getDelta(),.1);meterFps();if(shOp){drawPreview(performance.now()/1000);return;}if(paused){renderer.render(scene,camera);return;}updW(dt);animFrog(frog,clk.elapsedTime);
   for(let i=floating.length-1;i>=0;i--){const f=floating[i];f.life-=dt;f.sp.position.y+=dt*.9;f.sp.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.sp);f.sp.material.map.dispose();f.sp.material.dispose();floating.splice(i,1);}}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy-=18*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.l-=dt*1.8;p.m.scale.setScalar(Math.max(.01,p.l)*(p.s||1));if(p.l<=0){scene.remove(p.m);parts.splice(i,1);}}
   if(inMenu){
     const t=clk.elapsedTime;const mr=10.5*zoom();camera.position.set(Math.sin(t*.35)*mr,6*zoom(),Math.cos(t*.35)*mr);scene.fog.density=.022/zoom();camera.lookAt(0,.6,0);
     const hop=Math.max(0,Math.sin(t*2.4));fb.position.y=hop*hop*.9;fb.scale.set(1-hop*.15,1+hop*.22,1-hop*.15);frog.rotation.y=Math.sin(t*.7)*.6;
     if(!pondFrogs.visible)pondFrogs.visible=true;if(npcFrogs.length<10)populatePond();
-    npcFrogs.forEach(n=>{const a=t*n.speed+n.ph,px=n.startX+Math.sin(a)*n.pathX,pz=n.startZ+Math.cos(a*.78)*n.pathZ;n.root.position.x=px;n.root.position.z=pz;const dx=Math.cos(a)*n.pathX*n.speed,dz=-Math.sin(a*.78)*n.pathZ*n.speed*.78;n.root.rotation.y=Math.atan2(-dx,-dz);const nh=Math.max(0,Math.sin(t*4.6+n.ph));n.fb.position.y=nh*nh*.34;n.fb.scale.set(1-nh*.09,1+nh*.15,1-nh*.09);});
+    npcFrogs.forEach(n=>{animFrog(n.root,t+n.ph);const a=t*n.speed+n.ph,px=n.startX+Math.sin(a)*n.pathX,pz=n.startZ+Math.cos(a*.78)*n.pathZ;n.root.position.x=px;n.root.position.z=pz;const dx=Math.cos(a)*n.pathX*n.speed,dz=-Math.sin(a*.78)*n.pathZ*n.speed*.78;n.root.rotation.y=Math.atan2(-dx,-dz);const nh=Math.max(0,Math.sin(t*4.6+n.ph));n.fb.position.y=nh*nh*.34;n.fb.scale.set(1-nh*.09,1+nh*.15,1-nh*.09);});
     renderer.render(scene,camera);return;
   }
   for(let i=beams.length-1;i>=0;i--){beams[i].l-=dt;const w=Math.max(.01,beams[i].l*4);for(const q of beams[i].parts)q.scale.set(w,1,w);if(beams[i].l<=0){scene.remove(beams[i].m);beams.splice(i,1);}}
