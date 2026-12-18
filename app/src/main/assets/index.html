@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 28</title><style>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Лягушатник 3D — обновление 31</title><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#87CEEB;font-family:system-ui,sans-serif;user-select:none;touch-action:none}
 #ui{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:10;gap:6px}
@@ -1587,13 +1587,13 @@ let fxTex=null;
 function biomeFloors(){
   if(fxTex)return fxTex;
   const lavaDraw=q=>{for(let i=0;i<14;i++){q.fillStyle=['#ffb020','#ff7a00','#ffd35a'][i%3];q.beginPath();q.ellipse(rnd(6,58),rnd(6,58),rnd(4,11),rnd(2,6),rnd(0,3),0,7);q.fill();}for(let i=0;i<5;i++){q.fillStyle='rgba(60,10,0,.75)';q.beginPath();q.ellipse(rnd(8,56),rnd(8,56),rnd(3,8),rnd(2,4),rnd(0,3),0,7);q.fill();}};
-  const vg=q=>cracks(q,'#c2410c',3,1.6);
+  const vg=q=>{let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;q.lineCap='round';for(let i=0;i<4;i++){let x=8+r()*48,y=8+r()*48;q.beginPath();q.moveTo(x,y);for(let k=0;k<4;k++){x+=(r()-.5)*24;y+=(r()-.5)*24;q.lineTo(x,y);}q.strokeStyle='#ff6a1a';q.lineWidth=2.4;q.stroke();q.strokeStyle='#ffd27a';q.lineWidth=.9;q.stroke();}for(let i=0;i<5;i++){q.fillStyle='#ffb347';q.fillRect(r()*62,r()*62,2,2);}};
   const vr=q=>{q.fillStyle='#ea580c';q.fillRect(0,2,64,2);q.fillRect(0,60,64,2);};
   const ng=q=>{q.fillStyle='#6d28d9';q.fillRect(0,0,64,2);q.fillRect(0,0,2,64);};
   const nr=q=>{q.fillStyle='#22d3ee';q.fillRect(0,2,64,3);q.fillStyle='#f472b6';q.fillRect(0,59,64,3);q.fillStyle='#fde047';q.fillRect(10,30,26,3);};
   const nw=q=>{q.strokeStyle='#22d3ee';q.lineWidth=2;for(let y=10;y<64;y+=18){q.beginPath();for(let x=0;x<=64;x+=4){const yy=y+Math.sin(x/64*Math.PI*4)*3;x?q.lineTo(x,yy):q.moveTo(x,yy);}q.stroke();}};
   fxTex={
-    3:{grass:glowFloor('#3f3035',vg,40,.8),road:glowFloor('#1c1917',vr,40,.7),water:glowFloor('#c2340a',lavaDraw,28,.9)},
+    3:{grass:glowFloor('#262027',vg,40,.9),road:glowFloor('#1c1917',vr,40,.7),water:glowFloor('#c2340a',lavaDraw,28,.9)},
     4:{grass:glowFloor('#241f5c',ng,40,.75),road:glowFloor('#0b0b16',nr,32,1),water:glowFloor('#083344',nw,28,.9)}
   };
   return fxTex;
@@ -1606,6 +1606,7 @@ function animateBiomes(t){
   fxTex[3].grass.emissiveIntensity=.65+.3*Math.sin(t*1.7);
   fxTex[4].road.emissiveIntensity=.9+.15*Math.sin(t*5);
   for(const l of lanes.values())if(l.bubbles)for(const b of l.bubbles){const k=(t*b.userData.v+b.userData.ph)%1;b.scale.setScalar(.2+Math.sin(k*Math.PI)*1.1);b.visible=!(l.frozenUntil>t);}
+  for(const l of lanes.values())if(l.monk)for(const m of l.monk){const w=t*1.6+m.ph;m.body.rotation.z=Math.sin(w)*.05;m.body.position.y=Math.max(0,Math.sin(w*2))*.015;m.head.rotation.y=Math.sin(t*.8+m.ph)*.45;m.head.rotation.x=Math.sin(w*1.3)*.07;m.tail.rotation.y=Math.sin(t*2.6+m.ph)*.42;}
 }
 const bubbleGeo=new THREE.SphereGeometry(.22,8,6),bubbleMat=new THREE.MeshBasicMaterial({color:0xffc247});
 function addBubbles(l){l.bubbles=[];for(let i=0;i<7;i++){const b=new THREE.Mesh(bubbleGeo,bubbleMat);b.position.set(rnd(-18,18),-.28,rnd(-.7,.7));b.userData={v:rnd(.4,.9),ph:Math.random()};l.lg.add(b);l.bubbles.push(b);}}
@@ -1616,27 +1617,352 @@ function neonMats(){
   signMats=[['КВА!','#f472b6'],['БАР','#22d3ee'],['24/7','#fde047']].map(([txt,c])=>new THREE.MeshBasicMaterial({map:canvasTex(128,64,q=>{q.fillStyle='#0b0a20';q.fillRect(0,0,128,64);q.strokeStyle=c;q.lineWidth=6;q.strokeRect(4,4,120,56);q.fillStyle=c;q.font='bold 34px system-ui';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,64,34);})}));
 }
 const cyl3=(a,b,h,m,x,y,z,s=8)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,s),m);c.position.set(x,y,z);return c;};
-function volcanoBorder(){
-  const g=new THREE.Group(),rock=M(0x292524,{flatShading:true}),dark=M(0x1c1917,{flatShading:true}),lava=M(0xff6a00,{emissive:0xff4500,emissiveIntensity:1.1}),hot=M(0xffc247,{emissive:0xffa000,emissiveIntensity:1});
+/* ===== Обновление 30: окружение за границами поля — Вулкан, Космос, Джунгли, Кладбище ===== */
+// общие правила: редкий декор, случайный сдвиг X/Z, случайный поворот по Y, масштаб 0.65–1.5; геометрии и материалы кэшируются (G/M)
+const rq=(a,b)=>Math.round(rnd(a,b)*8)/8,faceIn=sd=>-sd*Math.PI/4,q2=v=>Math.round(v*20)/20;
+function wpick(l){let s=0;for(const e of l)s+=e[1];let r=Math.random()*s;for(const e of l){r-=e[1];if(r<=0)return e;}return l[0];}
+// face — если задан, объект смотрит к полю/камере со случайным отклонением ±face, иначе поворот по Y полностью случайный
+function putB(g,o,sd,x0,x1,smin=.65,smax=1.5,face,zj=.7){
+  o.position.set(sd*rnd(x0,x1),0,rnd(-zj,zj));
+  o.rotation.y=face===undefined?rnd(0,Math.PI*2):faceIn(sd)+rnd(-face,face);
+  o.scale.setScalar(rnd(smin,smax));g.add(o);return o;
+}
+// элемент списка: [строитель, вес, масштаб мин, масштаб макс, face, сдвиг по Z]
+const scatter=(g,sd,x0,x1,list)=>{const e=wpick(list);return putB(g,e[0](),sd,x0,x1,e[2],e[3],e[4],e[5]);};
+
+/* ---------- ВУЛКАН ---------- */
+const volcMats=()=>({
+  obs:M(0x17121f,{flatShading:true,roughness:.22,metalness:.6}),obs2:M(0x261d31,{flatShading:true,roughness:.3,metalness:.5}),
+  bas:M(0x2d2832,{flatShading:true,roughness:.9}),bas2:M(0x1b1920,{flatShading:true,roughness:.95}),ash:M(0x3a3340,{flatShading:true,roughness:1}),
+  lava:M(0xff6a00,{emissive:0xff4500,emissiveIntensity:1.2}),hot:M(0xffc247,{emissive:0xffa000,emissiveIntensity:1.1}),
+  plume:M(0xff7a1a,{transparent:true,opacity:.26,depthWrite:false,emissive:0xff6a00,emissiveIntensity:1.4})
+});
+// многоступенчатая обсидиановая скала с тлеющими швами между ярусами
+function obsCrag(){
+  const o=new THREE.Group(),V=volcMats(),n=3+Math.floor(Math.random()*2);let y=0,r=rq(.9,1.4);
+  for(let i=0;i<n;i++){
+    const h=rq(.45,1.1);
+    cyl(o,i%2?V.obs2:V.obs,rnd(-.15,.15)*i,y+h/2,rnd(-.15,.15)*i,r*.8,r,h,i%2?6:5);
+    if(i<n-1&&Math.random()<.6)tor(o,V.lava,0,y+h+.01,0,q2(r*.72),.03).rotation.x=Math.PI/2;
+    y+=h;r*=.7;
+  }
+  spike(o,V.obs,[0,y-.1,0],[rnd(-.15,.15),y+rq(.6,1.3),rnd(-.15,.15)],Math.max(.12,r*.75),5);
+  for(let k=0;k<3;k++){const a=rnd(0,6.283),d=rq(1,1.5);spike(o,V.obs,[Math.cos(a)*d,0,Math.sin(a)*d],[Math.cos(a)*d*.8,rq(.5,1.2),Math.sin(a)*d*.8],rq(.12,.25),4);}
+  return o;
+}
+// мини-вулкан: кратер, светящееся оранжевое жерло, потёки лавы и столб света
+function miniVolcano(){
+  const o=new THREE.Group(),V=volcMats();
+  cyl(o,V.bas,0,.55,0,.5,1.35,1.1,9);
+  cyl(o,V.bas2,0,1.17,0,.42,.52,.14,9);
+  tor(o,V.bas2,0,1.22,0,.5,.12).rotation.x=Math.PI/2;
+  cyl(o,V.lava,0,1.2,0,.4,.4,.05,9);
+  ball(o,V.hot,0,1.24,0,.24,.1,.24,0);
+  for(let i=0;i<3;i++){const a=rnd(0,6.283);limb(o,V.lava,[Math.cos(a)*.52,1.2,Math.sin(a)*.52],[Math.cos(a)*1.3,.06,Math.sin(a)*1.3],.06,.09,false,5);}
+  cyl(o,V.plume,0,1.9,0,.28,.5,1.2,8);
+  return o;
+}
+function embers(){ // тлеющие угли и пепел
+  const o=new THREE.Group(),V=volcMats(),n=5+Math.floor(Math.random()*4);
+  ball(o,V.bas2,0,.03,0,1,.04,.8,0);
+  for(let i=0;i<n;i++){const s=rq(.08,.2),b=box(o,i%3?V.lava:V.hot,rnd(-.9,.9),s*.4,rnd(-.7,.7),s,s*.7,s);b.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));}
+  for(let i=0;i<3;i++)ball(o,V.ash,rnd(-.8,.8),.1,rnd(-.6,.6),rq(.15,.3),rq(.08,.16),rq(.15,.3),0);
+  return o;
+}
+function lavaPool(){
+  const o=new THREE.Group(),V=volcMats(),r=rq(.8,1.2);
+  cyl(o,V.lava,0,.035,0,r,r,.06,14);
+  ball(o,V.hot,rnd(-.2,.2),.07,rnd(-.2,.2),r*.45,.03,r*.35,0);
+  tor(o,V.bas2,0,.06,0,r+.03,.14).rotation.x=Math.PI/2;
+  for(let i=0;i<4;i++){const a=i*1.6+rnd(0,1);ball(o,V.bas,Math.cos(a)*(r+.1),.14,Math.sin(a)*(r+.1),rq(.15,.28),rq(.12,.2),rq(.15,.28),0);}
+  return o;
+}
+function basaltColumns(){
+  const o=new THREE.Group(),V=volcMats(),n=4+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){const x=rnd(-.8,.8),z=rnd(-.6,.6),h=rq(.5,1.8);cyl(o,i%2?V.bas:V.bas2,x,h/2,z,.26,.3,h,6);if(Math.random()<.35)cyl(o,V.lava,x,h+.01,z,.2,.2,.03,6);}
+  return o;
+}
+function volcanoBorder(v){
+  const g=new THREE.Group(),V=volcMats();
+  const list=[[obsCrag,3,.65,1.5],[miniVolcano,2.2,.7,1.35],[embers,2,.7,1.4,undefined,.5],[lavaPool,1.4,.7,1.15,undefined,.15],[basaltColumns,1.6,.65,1.4]];
   for(const sd of [-1,1]){
-    g.add(mkB(.35,.06,2,lava,sd*13.6,.04,0),mkB(2.6,.05,1.5,lava,sd*17,.04,0),mkB(1,.07,.7,hot,sd*17.3,.05,.1));
-    for(const x of [14.6,19,23,27]){const h=rnd(1.2,3.4);g.add(cyl3(.1,rnd(.7,1.1),h,x>20?dark:rock,sd*x+rnd(-.4,.4),h/2,rnd(-.4,.4),5));}
-    g.add(cyl3(.55,1.9,2.8,dark,sd*21,1.4,0,9),cyl3(.56,.62,.14,lava,sd*21,2.84,0,9),mkB(.18,1.5,.08,lava,sd*21-sd*.95,1.5,.55),cyl3(.28,.4,.5,hot,sd*15.8,.25,rnd(-.6,.6),6));
+    g.add(mkB(.35,.06,2,V.lava,sd*13.6,.04,0));
+    if(Math.random()<.7)scatter(g,sd,13.9,16.5,[[embers,1,.7,1.2,undefined,.5]]);
+    const n=2+(Math.random()<.45?1:0);
+    for(let i=0;i<n;i++)scatter(g,sd,15.5,29,list);
   }
   return g;
 }
-function neonBorder(v){
-  neonMats();
-  const g=new THREE.Group(),dark=M(0x0f0d2e,{metalness:.5}),cyan=M(0x22d3ee,{emissive:0x22d3ee,emissiveIntensity:1.2}),pink=M(0xf472b6,{emissive:0xdb2777,emissiveIntensity:1.2});
+
+/* ---------- КОСМОС ---------- */
+const spaceMats=()=>({
+  rock:M(0x6a6384,{flatShading:true,roughness:1}),rock2:M(0x52496e,{flatShading:true,roughness:1}),base:M(0x3a3257,{flatShading:true,roughness:1}),
+  dark:M(0x251d3d,{roughness:1}),rim:M(0x8a82a6,{flatShading:true,roughness:1}),
+  vio:facet(0xa78bfa,.55),vio2:facet(0xc084fc,.6),cy:facet(0x67e8f9,.55),cy2:facet(0x38bdf8,.5)
+});
+function druse(){ // друза: центральный кристалл + россыпь разноразмерных
+  const o=new THREE.Group(),S=spaceMats(),mats=[S.vio,S.vio2,S.cy,S.cy2],n=5+Math.floor(Math.random()*4);
+  ball(o,S.base,0,.08,0,rq(.8,1.1),.2,rq(.7,.95),0);
+  for(let i=0;i<n;i++){
+    const big=i===0,h=big?rq(1.6,2.8):rq(.4,1.5),r=big?h*.12+.1:h*.13+.05,a=rnd(0,6.283),d=big?0:rnd(.2,.75);
+    const c=gem(o,mats[Math.floor(Math.random()*4)],Math.cos(a)*d,h*.5,Math.sin(a)*d,r,h*.55,r);
+    c.rotation.set(rnd(-.4,.4),rnd(0,3),rnd(-.4,.4));
+  }
+  return o;
+}
+function moonCrater(){
+  const o=new THREE.Group(),S=spaceMats(),r=rq(.5,.65);o.userData.R=r+.17;
+  cyl(o,S.dark,0,.03,0,r,r,.05,14);
+  tor(o,S.rim,0,.06,0,r+.04,.13).rotation.x=Math.PI/2;
+  for(let i=0;i<3;i++){const a=rnd(0,6.283);ball(o,S.rock,Math.cos(a)*(r+.1),.1,Math.sin(a)*(r+.1),rq(.1,.2),rq(.08,.14),rq(.1,.2),0);}
+  return o;
+}
+function moonBoulders(){
+  const o=new THREE.Group(),S=spaceMats(),n=1+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){const b=ball(o,i%2?S.rock:S.rock2,rnd(-.7,.7),0,rnd(-.5,.5),rq(.3,.9),rq(.25,.6),rq(.3,.8),0);b.position.y=b.scale.y*.65;b.rotation.set(rnd(-.3,.3),rnd(0,3),rnd(-.3,.3));}
+  return o;
+}
+function spaceBorder(v){
+  const g=new THREE.Group(),list=[[druse,3,.65,1.5],[moonCrater,2,.7,1.2,undefined,0],[moonBoulders,2,.65,1.5]];
   for(const sd of [-1,1]){
-    const acc=sd<0?cyan:pink;
-    g.add(mkB(.14,.07,2,acc,sd*13.55,.05,0));
-    if(v%2===0)g.add(mkB(.1,2.4,.1,dark,sd*14.1,1.2,0),mkB(.7,.1,.16,acc,sd*13.85,2.4,0));
-    [15.6,18.4,21.2,24,26.8].forEach((x,i)=>{const h=2.2+((i*7+v*3+(sd>0?2:0))%5)*.8;g.add(mkB(2.2,h,1.6,winMats[(i+v)%3],sd*x,h/2,-.1),mkB(2.3,.1,1.7,i%2?cyan:pink,sd*x,h,-.1));});
-    const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.9,.95),signMats[(v+(sd>0?1:0))%3]);sg.position.set(sd*15.6,1.7,.72);if(v%2)g.add(sg);
+    const placed=[],n=2+(Math.random()<.4?1:0);
+    for(let i=0;i<n;i++){
+      const e=wpick(list),o=e[0](),s=rnd(e[2],e[3]),zj=e[5]===undefined?.7:e[5],R=o.userData.R?o.userData.R*s:0;let x=rnd(14.5,29);
+      if(R){ // кратеры не пересекаются: минимальная дистанция между краями колец (до 10 попыток, иначе пропуск)
+        let ok=false;for(let t=0;t<10&&!ok;t++){x=rnd(14.5,29);ok=placed.every(p=>Math.abs(x-p[0])>R+p[1]+.15);}
+        if(!ok)continue;placed.push([x,R]);
+      }
+      o.position.set(sd*x,0,rnd(-zj,zj));o.rotation.y=rnd(0,6.283);o.scale.setScalar(s);g.add(o);
+    }
   }
   return g;
 }
+
+/* ---------- ДЖУНГЛИ ---------- */
+const jungMats=()=>({
+  bark:M(0x7a5230,{roughness:.9}),bark2:M(0x5f3f24,{roughness:.9}),nut:M(0x4a2c14,{roughness:.8}),
+  leaf:M(0x15803d,{roughness:.7,side:THREE.DoubleSide}),leaf2:M(0x22a652,{roughness:.7,side:THREE.DoubleSide}),
+  fern:M(0x2fa34a,{roughness:.7,side:THREE.DoubleSide}),fern2:M(0x4ade80,{roughness:.7,side:THREE.DoubleSide}),
+  stone:M(0x7b8277,{flatShading:true,roughness:1}),stone2:M(0x5d655a,{flatShading:true,roughness:1}),moss:M(0x4d8c2e,{flatShading:true,roughness:1}),
+  dark:M(0x1a2218,{roughness:.9}),jade:glow(0x34d399,.7)
+});
+function tallPalm(){ // высокая изогнутая пальма: конический ствол из сегментов + 8 дугообразных листьев
+  const o=new THREE.Group(),J=jungMats(),H=rq(3.2,4.6),bend=rnd(.6,1.6),ba=rnd(0,6.283),bx=Math.cos(ba),bz=Math.sin(ba),N=6;
+  const P=i=>{const t=i/N;return[bx*bend*t*t,H*t,bz*bend*t*t];};
+  for(let i=0;i<N;i++)limb(o,i%2?J.bark:J.bark2,P(i),P(i+1),.24*(1-i/N*.5)+.04,.24*(1-(i+1)/N*.5)+.04,i>0,7);
+  const c=new THREE.Group(),top=P(N);c.position.set(top[0],top[1],top[2]);o.add(c);
+  for(let k=0;k<8;k++){
+    const f=new THREE.Group(),L=rq(1,1.5),mat=k%2?J.leaf:J.leaf2;f.rotation.y=k/8*6.283+rnd(-.2,.2);c.add(f);
+    let px=0,py=0,ang=.5;
+    for(let j=0;j<4;j++){const seg=.42*L,e=ball(f,mat,px+Math.cos(ang)*seg/2,py+Math.sin(ang)*seg/2,0,seg*.62,.03,Math.max(.07,.2-j*.04),0);e.rotation.z=ang;px+=Math.cos(ang)*seg;py+=Math.sin(ang)*seg;ang-=.38;}
+  }
+  for(let i=0;i<3;i++)ball(c,J.nut,rnd(-.2,.2),-.1,rnd(-.2,.2),.12,.12,.12,0);
+  return o;
+}
+function fern(){
+  const o=new THREE.Group(),J=jungMats(),n=6+Math.floor(Math.random()*3),L=rq(.8,1.1);
+  for(let k=0;k<n;k++){
+    const f=new THREE.Group(),ll=L*rnd(.8,1.1),mat=k%2?J.fern:J.fern2;f.rotation.y=k/n*6.283+rnd(-.25,.25);f.position.y=.08;o.add(f);
+    let px=.05,py=0,ang=rnd(.6,.95);
+    for(let j=0;j<4;j++){const seg=.3*ll,e=ball(f,mat,px+Math.cos(ang)*seg/2,py+Math.sin(ang)*seg/2,0,seg*.62,.02,Math.max(.05,.13-j*.03),0);e.rotation.z=ang;px+=Math.cos(ang)*seg;py+=Math.sin(ang)*seg;ang-=.42;}
+  }
+  ball(o,J.moss,0,.05,0,.18,.08,.18,0);
+  return o;
+}
+function mossRock(){
+  const o=new THREE.Group(),J=jungMats(),rx=rq(.55,.9),ry=rq(.4,.65),rz=rq(.5,.8);
+  ball(o,J.stone,0,ry*.7,0,rx,ry,rz,0).rotation.y=rnd(0,3);
+  ball(o,J.moss,rnd(-.1,.1),ry*1.15,rnd(-.1,.1),rx*.78,ry*.45,rz*.78,0);
+  ball(o,J.stone2,rx*.9,.18,rz*.4,.3,.2,.28,0);
+  for(let i=0;i<3;i++)cone(o,i%2?J.fern:J.fern2,rnd(-rx,rx)*.6,ry*1.45,rnd(-rz,rz)*.6,.07,.3,4);
+  return o;
+}
+function totem(){ // каменный тотем: 2–3 яруса с лицами, нефритовые глаза; лицо смотрит на +Z
+  const o=new THREE.Group(),J=jungMats(),n=2+Math.floor(Math.random()*2);let y=.3;
+  box(o,J.stone2,0,.15,0,1,.3,1);
+  for(let i=0;i<n;i++){
+    const h=rq(.7,.95),w=.8-i*.06;
+    box(o,i%2?J.stone:J.stone2,0,y+h/2,0,w,h,w);
+    for(const s of [-1,1]){box(o,J.dark,s*w*.22,y+h*.62,w/2+.005,.18,.12,.04);box(o,J.jade,s*w*.22,y+h*.62,w/2+.02,.09,.06,.03);}
+    box(o,J.dark,0,y+h*.25,w/2+.005,w*.5,.12,.04);
+    box(o,J.stone2,0,y+h*.82,w/2+.03,w*.8,.07,.08);
+    if(i%2===0)box(o,J.stone,0,y+h*.5,0,w*1.5,.12,.2);
+    y+=h;
+  }
+  cone(o,J.stone2,0,y+.3,0,.45,.6,4).rotation.y=Math.PI/4;
+  ball(o,J.moss,.3,.3,.35,.2,.08,.2,0);
+  return o;
+}
+// низкополигональная сидящая обезьяна: корпус, голова, уши, хвост; живые части качаются (см. animateBiomes)
+function monkeyModel(){
+  const fur=M(0x7a4a2a,{roughness:.95}),dk=M(0x432514,{roughness:.95}),fc=M(0xe8c8a0,{roughness:.8}),eye=M(0x0b0f19),pink=M(0xf0a9a0);
+  const root=new THREE.Group(),body=new THREE.Group(),head=new THREE.Group(),tail=new THREE.Group();
+  root.add(body);body.add(head,tail);head.position.set(0,.82,.02);tail.position.set(0,.2,-.26);
+  ball(body,fur,0,.44,0,.34,.4,.3,1);
+  ball(body,fc,0,.4,.2,.22,.28,.14,0);
+  for(const s of [-1,1]){
+    ball(body,fur,s*.27,.16,.1,.17,.16,.24,0);
+    ball(body,dk,s*.27,.05,.32,.1,.055,.14,0);
+    limb(body,fur,[s*.3,.66,.04],[s*.3,.28,.3],.075,.06,true,5);
+    ball(head,fur,s*.27,.2,0,.05,.1,.1,0);
+    ball(head,pink,s*.3,.2,.015,.025,.065,.065,0);
+    ball(head,eye,s*.085,.17,.255,.034,.04,.03,0);
+  }
+  ball(head,fur,0,.14,0,.27,.24,.25,1);
+  ball(head,fc,0,.08,.15,.2,.16,.12,1);
+  ball(head,dk,0,.2,.2,.18,.04,.08,0);
+  ball(head,dk,0,.06,.265,.045,.03,.02,0);
+  ball(head,dk,0,0,.255,.07,.012,.02,0);
+  tube(tail,dk,[[0,0,0],[0,-.06,-.28],[0,.14,-.5],[0,.46,-.46],[0,.6,-.28]],.045);
+  return{root,body,head,tail,ph:Math.random()*6.283};
+}
+function addMonkeys(l){ // обезьяны — живые (не склеенные) модели, чтобы качаться
+  if(Math.random()>.32)return;
+  const sd=Math.random()<.5?-1:1,m=monkeyModel(),sc=rnd(.8,1.35),J=jungMats(),on=Math.random()<.5,x=sd*rnd(15,25),z=rnd(-.5,.5);
+  m.root.position.set(x,on?.6*sc:0,z);m.root.rotation.y=faceIn(sd)+rnd(-.8,.8);m.root.scale.setScalar(sc);l.lg.add(m.root);
+  if(on){ball(l.lg,J.stone,x,.2*sc,z,.7*sc,.45*sc,.6*sc,0);ball(l.lg,J.moss,x,.5*sc,z,.5*sc,.2*sc,.45*sc,0);}
+  (l.monk=l.monk||[]).push(m);
+}
+function jungleBorder(v){
+  const g=new THREE.Group(),edge=[[totem,4,.75,1.2,.45],[mossRock,3,.65,1.4],[fern,2,.8,1.5]],far=[[tallPalm,5,.7,1.4],[fern,2,.8,1.5],[mossRock,2,.7,1.4]];
+  for(const sd of [-1,1]){
+    scatter(g,sd,14.2,17.5,edge);
+    const n=1+(Math.random()<.6?1:0);
+    for(let i=0;i<n;i++)scatter(g,sd,17.5,29,far);
+  }
+  return g;
+}
+
+/* ---------- КЛАДБИЩЕ ---------- */
+const graveMats=()=>({
+  wall:M(0x4a4658,{flatShading:true,roughness:1}),wall2:M(0x3a3646,{flatShading:true,roughness:1}),wood:M(0x2e2a36,{roughness:1}),
+  roof:M(0x24202c,{flatShading:true,roughness:.9}),roof2:M(0x2f2a3a,{flatShading:true,roughness:.9}),
+  win:M(0x07060c,{roughness:.2}),frame:M(0x6b6478,{flatShading:true,roughness:1}),iron:M(0x16151b,{metalness:.7,roughness:.45}),
+  stone:M(0x8b8a96,{flatShading:true,roughness:1}),bark:M(0x2b2430,{roughness:1}),
+  lamp:M(0xe0c97a,{emissive:0xb89a3a,emissiveIntensity:.55}),halo:M(0xffe2a8,{emissive:0xb89a3a,emissiveIntensity:.3,transparent:true,opacity:.28,depthWrite:false})
+});
+// остроконечная пирамидальная крыша: вращение конуса внутри группы, группа сплющивается по Z до размеров стен
+function gableRoof(o,m,w,d,y,hgt){const rg=new THREE.Group();rg.scale.set(1,1,d/w);rg.position.y=y;rg.rotation.z=rnd(-.03,.03);o.add(rg);cone(rg,m,0,hgt/2,0,w*.74,hgt,4).rotation.y=Math.PI/4;}
+function hauntedHouse(){
+  const o=new THREE.Group(),G=graveMats(),w=rq(2,2.6),d=1.8,h=rq(1.4,1.8),tx=w*.32;
+  box(o,G.wall,0,h/2,0,w,h,d);
+  gableRoof(o,G.roof,w,d,h,1.4);
+  box(o,G.wall2,tx,(h+1)/2,-.35,.95,h+1,.95);
+  cone(o,G.roof2,tx,h+1.9,-.35,.75,1.8,4).rotation.y=Math.PI/4;
+  box(o,G.wall2,-w*.3,h+.9,-.2,.3,.8,.3);
+  for(const s of [-1,1]){
+    box(o,G.frame,s*w*.28,h*.55,d/2+.01,.5,.62,.04);box(o,G.win,s*w*.28,h*.55,d/2+.03,.38,.5,.05);box(o,G.frame,s*w*.28,h*.55,d/2+.06,.4,.04,.03);
+    if(Math.random()<.5){const b=box(o,G.wood,s*w*.28,h*.55,d/2+.08,.7,.07,.03);b.rotation.z=rnd(-.6,.6);}
+  }
+  box(o,G.frame,0,.5,d/2+.01,.62,1,.04);box(o,G.win,0,.48,d/2+.03,.5,.92,.05);
+  box(o,G.frame,tx,h+.5,-.35+.48,.4,.55,.04);box(o,G.win,tx,h+.5,-.35+.5,.3,.45,.05);
+  box(o,G.wood,0,.05,d/2+.35,1.1,.1,.7);
+  return o;
+}
+function crypt(){
+  const o=new THREE.Group(),G=graveMats(),w=rq(1.5,1.9),d=1.5,h=rq(.9,1.2);
+  box(o,G.stone,0,.1,0,w+.3,.2,d+.3);
+  box(o,G.wall,0,.2+h/2,0,w,h,d);
+  gableRoof(o,G.roof2,w,d,.2+h,1.2);
+  box(o,G.frame,0,.7,d/2+.01,.72,1.08,.04);box(o,G.win,0,.68,d/2+.03,.58,1,.05);
+  for(const s of [-1,1])cyl(o,G.stone,s*(w/2-.08),.2+h/2,d/2+.1,.1,.12,h,8);
+  box(o,G.stone,0,.07,d/2+.35,.9,.14,.4);
+  box(o,G.iron,0,.2+h+1.35,0,.08,.4,.08);box(o,G.iron,0,.2+h+1.45,0,.28,.08,.08);
+  return o;
+}
+function ironFence(){
+  const o=new THREE.Group(),G=graveMats(),n=7,sp=.42,L=n*sp;
+  box(o,G.iron,0,.28,0,L,.05,.05);box(o,G.iron,0,.78,0,L,.05,.05);
+  for(let i=0;i<=n;i++){
+    if(Math.random()<.12)continue;
+    const x=(i-n/2)*sp;cyl(o,G.iron,x,.5,0,.022,.022,1,5).rotation.z=rnd(-.08,.08);cone(o,G.iron,x,1.07,0,.045,.16,4);
+  }
+  for(const s of [-1,1]){box(o,G.iron,s*L/2,.55,0,.12,1.1,.12);ball(o,G.iron,s*L/2,1.16,0,.1,.1,.1,0);}
+  return o;
+}
+function deadBranch(o,m,p,d,len,r,dep){
+  const q=[p[0]+d[0]*len,p[1]+d[1]*len,p[2]+d[2]*len];
+  limb(o,m,p,q,r,r*.62,false,5);
+  if(dep<=0)return;
+  const n=Math.random()<.35?3:2;
+  for(let i=0;i<n;i++){
+    let nd=[d[0]+rnd(-.9,.9),d[1]*.75+rnd(-.1,.5),d[2]+rnd(-.9,.9)];const l=Math.hypot(nd[0],nd[1],nd[2])||1;nd=[nd[0]/l,nd[1]/l,nd[2]/l];
+    deadBranch(o,m,q,nd,len*rnd(.62,.8),r*.62,dep-1);
+  }
+}
+function deadTree(){ // кривое сухое дерево без листвы
+  const o=new THREE.Group(),G=graveMats();
+  cyl(o,G.bark,0,.3,0,.2,.34,.6,6);
+  for(let i=0;i<3;i++){const a=i*2.1+rnd(0,1);spike(o,G.bark,[Math.cos(a)*.15,.35,Math.sin(a)*.15],[Math.cos(a)*.55,0,Math.sin(a)*.55],.12,4);}
+  const d=[rnd(-.3,.3),1,rnd(-.3,.3)],l=Math.hypot(d[0],d[1],d[2]);
+  deadBranch(o,G.bark,[0,.55,0],[d[0]/l,d[1]/l,d[2]/l],rq(1.1,1.5),.17,3);
+  return o;
+}
+function graveLamp(){ // тусклый фонарь
+  const o=new THREE.Group(),G=graveMats();
+  cyl(o,G.iron,0,1,0,.05,.08,2,6);
+  limb(o,G.iron,[0,2,0],[.35,2.22,0],.04,.04,true,5);
+  cyl(o,G.lamp,.35,1.98,0,.13,.13,.3,6);
+  cone(o,G.iron,.35,2.2,0,.2,.2,6);
+  cyl(o,G.halo,0,.02,0,.9,.9,.02,16);
+  return o;
+}
+function graveBorder(v){
+  const g=new THREE.Group(),
+    edge=[[ironFence,4,.8,1.2,undefined,.3],[deadTree,3,.65,1.5],[graveLamp,1,.9,1.2]],
+    far=[[hauntedHouse,3,.8,1.25,.6,.4],[crypt,2.5,.8,1.3,.6,.4],[deadTree,4,.65,1.5]],
+    more=[[deadTree,3,.65,1.5],[crypt,1,.8,1.2,.6,.4],[ironFence,1,.8,1.2,undefined,.3]];
+  for(const sd of [-1,1]){
+    scatter(g,sd,14,17.5,edge);
+    scatter(g,sd,17.5,29,far);
+    if(Math.random()<.45)scatter(g,sd,17.5,29,more);
+  }
+  return g;
+}
+
+/* ---------- обновление 31: плоский наземный декор игровой зоны (только визуал, без коллизий) ---------- */
+function spaceDecor(d,c){
+  const S=spaceMats(),x=c*2+rnd(-.3,.3),z=rnd(-.3,.3),r=Math.random();
+  if(r<.14){ // редкий плоский кратер: невысокое кольцо, через него можно свободно прыгать
+    const R=rq(.4,.55);cyl(d,S.dark,x,.015,z,R,R,.03,12);tor(d,S.rim,x,.03,z,R+.03,.055).rotation.x=Math.PI/2;
+  }else if(r<.58){ // мелкие камешки
+    const n=2+Math.floor(Math.random()*2);
+    for(let i=0;i<n;i++)ball(d,i%2?S.rock:S.rock2,x+rnd(-.5,.5),.035,z+rnd(-.4,.4),rq(.06,.14),.04,rq(.06,.12),0).rotation.y=rnd(0,3);
+  }else{ // пылевые пятна
+    const m=M(0x9a92b8,{roughness:1});
+    for(let i=0;i<3;i++)ball(d,m,x+rnd(-.5,.5),.012,z+rnd(-.5,.5),rq(.15,.35),.01,rq(.1,.25),0).rotation.y=rnd(0,3);
+  }
+}
+function jungleDecor(d,c){
+  const J=jungMats(),gr=[M(0x56c26a,{roughness:.8}),M(0x1f6f33,{roughness:.8}),M(0x3da84f,{roughness:.8})],x=c*2+rnd(-.5,.5),z=rnd(-.45,.45),r=Math.random();
+  if(r<.45){ // пучок травы
+    const n=4+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++){const h=rq(.2,.4),a=rnd(0,6.283),dd=rnd(0,.18);cone(d,gr[i%3],x+Math.cos(a)*dd,h/2,z+Math.sin(a)*dd,.05,h,4).rotation.set(rnd(-.35,.35),rnd(0,3),rnd(-.35,.35));}
+  }else if(r<.72){ // мелкие листья папоротника
+    for(let k=0;k<4;k++){const a=k/4*6.283+rnd(-.3,.3);ball(d,k%2?J.fern:J.fern2,x+Math.cos(a)*.18,.05,z+Math.sin(a)*.18,.2,.015,.06,0).rotation.set(0,-a,.18);}
+  }else{ // плоские камешки
+    const n=2+Math.floor(Math.random()*2);
+    for(let i=0;i<n;i++)ball(d,i%2?J.stone:J.stone2,x+rnd(-.4,.4),.03,z+rnd(-.35,.35),rq(.1,.2),.035,rq(.08,.16),0).rotation.y=rnd(0,3);
+  }
+}
+function graveDecor(d,c){
+  if(Math.random()<.4)return; // здесь декор реже
+  const G=graveMats(),x=c*2+rnd(-.4,.4),z=rnd(-.35,.35),r=Math.random();
+  if(r<.34){ // потрескавшаяся каменная плитка
+    const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=rnd(0,3);d.add(t);
+    box(t,M(0x5f5b70,{flatShading:true,roughness:1}),0,.025,0,rq(.7,.9),.05,rq(.6,.8));
+    for(let i=0;i<2;i++)box(t,G.win,rnd(-.2,.2),.052,rnd(-.15,.15),rq(.3,.5),.012,.03).rotation.y=rnd(0,3);
+    box(t,G.wall2,.35,.02,.3,.2,.04,.18).rotation.y=rnd(0,1);
+  }else if(r<.64){ // кочка с сухими стебельками
+    ball(d,M(0x3a2f2a,{roughness:1}),x,0,z,rq(.3,.45),rq(.12,.2),rq(.25,.4),0);
+    const dry=M(0x7a6a3a,{roughness:1});
+    for(let i=0;i<3;i++)cone(d,dry,x+rnd(-.2,.2),.1,z+rnd(-.15,.15),.04,.2,4).rotation.set(rnd(-.4,.4),0,rnd(-.4,.4));
+  }else{ // опавшие сухие листья
+    const lm=[M(0x8a4b1a,{roughness:1}),M(0xa86a24,{roughness:1}),M(0x5e3a1c,{roughness:1})],n=5+Math.floor(Math.random()*4);
+    for(let i=0;i<n;i++)ball(d,lm[i%3],x+rnd(-.55,.55),.012,z+rnd(-.5,.5),.075,.008,.05,0).rotation.y=rnd(0,6.283);
+  }
+}
+
 function volcanoDecor(d,c){
   const x=c*2+rnd(-.7,.7),z=(Math.random()<.5?-1:1)*rnd(.55,.85);
   if(Math.random()<.5){const r=mkB(.28,.18,.28,M(0x1c1917,{flatShading:true}),x,.09,z);r.rotation.y=rnd(0,3);d.add(r);}
@@ -1787,9 +2113,9 @@ function updStarStand(dt){
   starStand=0;l.star.used=true;showDialog('* Это место наполняет вас решимостью...',loud=>{grantSecretSkin();if(loud)dlgChime();buzz(40);});
 }
 function mkTree(bi){let t;if(bi===2){const r=Math.random(),k=r<.5?0:r<.72?1:r<.84?2:r<.92?3:4;t=proto('snowT'+k,()=>snowObstacle(k));}else t=proto('tree'+bi,()=>treeModel(BIOMES[bi]));t.userData.isTree=1;return t;}
-function borderModel(bi,v=0){if(bi===3)return volcanoBorder();if(bi===4)return neonBorder(v);if(bi===2)return snowBorder(v);const g=new THREE.Group();for(const side of [-1,1])for(let c=7;c<=14;c++){const t=treeModel(BIOMES[bi]);t.position.x=side*c*2;g.add(t);}return g;}
+function borderModel(bi,v=0){if(bi===3)return volcanoBorder(v);if(bi===5)return spaceBorder(v);if(bi===6)return jungleBorder(v);if(bi===7)return graveBorder(v);if(bi===4)return neonBorder(v);if(bi===2)return snowBorder(v);const g=new THREE.Group();for(const side of [-1,1])for(let c=7;c<=14;c++){const t=treeModel(BIOMES[bi]);t.position.x=side*c*2;g.add(t);}return g;}
 const tuftGeo=new THREE.ConeGeometry(.09,.3,4),petalGeo=new THREE.OctahedronGeometry(.12),petalColors=[0xf9a8d4,0xfde047,0xffffff,0xc4b5fd];
-function decorate(lg,trees,b){const d=new THREE.Group();for(let c=-6;c<=6;c++){if(trees.has(c)||Math.random()>.45)continue;if(b.tree==='rock'){volcanoDecor(d,c);continue;}if(b.tree==='neon'){neonDecor(d,c);continue;}if(b.tree==='pine'){snowDecor(d,c);continue;}const flower=Math.random()<.3,m=new THREE.Mesh(flower?petalGeo:tuftGeo,flower?M(petalColors[Math.floor(Math.random()*4)]):M(b.leaf));m.position.set(c*2+(Math.random()-.5)*1.4,flower?.1:.15,(Math.random()<.5?-1:1)*(.55+Math.random()*.3));d.add(m);}if(d.children.length){const baked=bake(d);baked.userData.decor=1;lg.add(baked);}}
+function decorate(lg,trees,b){const d=new THREE.Group();for(let c=-6;c<=6;c++){if(trees.has(c)||Math.random()>.45)continue;if(b.tree==='rock'){volcanoDecor(d,c);continue;}if(b.tree==='neon'){neonDecor(d,c);continue;}if(b.tree==='pine'){snowDecor(d,c);continue;}if(b.tree==='crystal'){spaceDecor(d,c);continue;}if(b.tree==='palm'){jungleDecor(d,c);continue;}if(b.tree==='grave'){graveDecor(d,c);continue;}const flower=Math.random()<.3,m=new THREE.Mesh(flower?petalGeo:tuftGeo,flower?M(petalColors[Math.floor(Math.random()*4)]):M(b.leaf));m.position.set(c*2+(Math.random()-.5)*1.4,flower?.1:.15,(Math.random()<.5?-1:1)*(.55+Math.random()*.3));d.add(m);}if(d.children.length){const baked=bake(d);baked.userData.decor=1;lg.add(baked);}}
 function addCoin(l,x,y=.55,plog){const m=new THREE.Mesh(cGeo,cMat);m.position.set(x,y,0);l.lg.add(m);items.push({m,row:l.row,lg:l.lg,plog,col:0});}
 
 /* ---------- опасности локаций ---------- */
@@ -1933,7 +2259,7 @@ function genLane(row){
   const fx=biomeFloors()[bi],fl=mkB(80,tp==='water'?.7:1,2,(fx&&fx[tp==='rail'?'road':tp])||floorMat,0,tp==='water'?-.65:-.5,0);fl.receiveShadow=true;lg.add(fl);
   const lo={row,type:tp,lg,obs:[],trees:new Set(),spd:0,dir:Math.random()<.5?1:-1},df=Math.min(2,1+Math.floor(score/15)*.14);
   if(tp==='grass'){
-    const bv=bi===4?Math.abs(row)%4:bi===2?Math.abs(row)%6:0;lg.add(proto('border'+bi+'_'+bv,()=>borderModel(bi,bv)));
+    const bv=bi===4?Math.abs(row)%4:bi===2?Math.abs(row)%6:(bi===3||(bi>=5&&bi<=7))?Math.abs(row)%7:0;lg.add(proto('border'+bi+'_'+bv,()=>borderModel(bi,bv)));if(bi===6)addMonkeys(lo);
     for(let c=-6;c<=6;c++){if(row!==0&&Math.random()<(neon?.12:.16)){const tr=mkTree(bi);tr.position.x=c*2;lg.add(tr);lo.trees.add(c);}else if(row>0&&Math.random()<.12)addCoin(lo,c*2);}
     decorate(lg,lo.trees,b);
   }else if(tp==='road'){
