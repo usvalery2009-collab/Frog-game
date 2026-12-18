@@ -501,7 +501,7 @@ function paintedSkin(s,pid){const p=findPaint(s.id,pid);if(!p||!p.c)return s;con
 
 const ABIL={
  keeper:['РЕШИМОСТЬ','10 секунд бессмертия: машины толкают, по воде не пройти. Добеги до жёлтой звезды впереди — получишь +25 монет. Не успел — гибель. Перезарядка 30 сек.',10],
- classic:['МОНЕТНЫЙ ДОЖДЬ','С неба падают монеты на 8 рядов вперёд.',2],
+ classic:['МОНЕТНЫЙ ДОЖДЬ','С неба падают монеты на 8 рядов вперёд. Лежат около 9 сек, потом исчезают.',2],
  dart:['ТУРБО-ПРЫЖКИ','5 секунд каждый шаг вперёд — на два ряда.',5],
  wood:['ЛЕСНАЯ ТРОПА','Убирает все деревья на 12 рядов вперёд.',1],
  spotted:['МАГНИТ','Притягивает монеты поблизости.',4],
@@ -1373,7 +1373,10 @@ function updLaser(dt){
   document.getElementById('b-lz').classList.toggle('ready',fs.lCd<=0);
 }
 function clearLaser(){laserShot=null;laserQueued=false;for(const f of lzFx){scene.remove(f.m);f.m.material.dispose();}lzFx=[];for(const b of beams)scene.remove(b.m);beams=[];if(lzRing)lzRing.visible=false;}
-const abCdMax=()=>cSk==='keeper'?30:10; // перезарядка способности: у Хранителя 30 с
+// перезарядка способностей (обн. 29): лёгкие 8–12 с, средние 14–18 с, мощные 20–28 с; у Хранителя искры без изменений — 30 с
+const AB_CD={classic:24,dart:8,wood:14,spotted:12,gold:16,horned:20,cyborg:16,samurai:12,slime:12,ghost:22,ninja:20,turtle:14,king:24,dragon:22,phoenix:28,astronaut:22,ice:16,magma:18,bee:22,crystal:24,shark:8,robot:26,galaxy:24};
+const abCdOf=id=>id==='keeper'?30:(AB_CD[id]||10);
+const abCdMax=()=>abCdOf(cSk);
 function abilityLabel(){return(ABIL[cSk]||ABIL.classic)[0];}
 function announceSkill(txt,color='#c084fc'){const el=document.getElementById('active-skill');el.textContent='⚡ '+txt+' АКТИВЕН';el.style.color=color;el.style.borderColor=color;el.style.display='block';el.style.boxShadow='0 0 30px '+color;}
 function nearestSafeRow(start,max=12,requireGrass=true){for(let r=start+1;r<=start+max;r++){genLane(r);const l=lanes.get(r);if(l&&(!requireGrass||l.type==='grass')){let col=Math.round(fs.x/2);if(l.type==='grass'&&l.trees.has(col)){for(let c=-6;c<=6;c++)if(!l.trees.has(c)){col=c;break;}}if(l.type!=='grass'||!l.trees.has(col))return {row:r,col};}}return {row:start+1,col:Math.round(fs.x/2)};}
@@ -1401,7 +1404,7 @@ function useAbility(){
   showFloat(abilityLabel()+'!',fx,2,fz,0xc084fc);announceSkill(abilityLabel());camShake=.2;pSnd('hj');buzz(30);
   for(let r=fs.row;r<=fs.row+12;r++)genLane(r);
   if(cSk==='classic'){let n=0;const c0=Math.max(-5,Math.min(5,Math.round(fs.x/2)));
-    for(let r=fs.row+1;r<=fs.row+8;r++){const l=lanes.get(r),logs=l.type==='water'&&!(l.frozenUntil>now);for(const c of [c0,c0+(r%2?1:-1)]){if(l.trees.has(c))continue;let log=null;if(logs){if(c!==c0)continue;log=l.obs[Math.floor(Math.random()*l.obs.length)].mesh;}addCoin(l,log?log.position.x:c*2,3+(r-fs.row)*.6,log);items[items.length-1].fall=true;n++;}}
+    for(let r=fs.row+1;r<=fs.row+8;r++){const l=lanes.get(r),logs=l.type==='water'&&!(l.frozenUntil>now);for(const c of [c0,c0+(r%2?1:-1)]){if(l.trees.has(c))continue;let log=null;if(logs){if(c!==c0)continue;log=l.obs[Math.floor(Math.random()*l.obs.length)].mesh;}addCoin(l,log?log.position.x:c*2,3+(r-fs.row)*.6,log);items[items.length-1].fall=true;items[items.length-1].ttl=9;n++;}}
     showFloat('+'+n+' МОНЕТ С НЕБА',fx,2.8,fz,0xfacc15);spPart(fx,3,fz-4,0xfacc15,30);}
   if(cSk==='wood'){for(let r=fs.row+1;r<=fs.row+12;r++){const l=lanes.get(r);if(l.type==='grass')for(const c of [...l.trees])clearTrees(l,c);}}
   if(cSk==='spotted'){items.forEach(c=>{if(!c.col&&Math.abs(c.row-fs.row)<=4){c.m.position.x=fx;c.m.position.z=fz-c.lg.position.z;c.row=fs.row;c.plog=null;}});}
@@ -1881,7 +1884,10 @@ function updBonuses(dt){
   shieldRing.visible=shieldOn&&!over;shieldRing.position.set(frog.position.x,.5+Math.sin(now*3)*.15,frog.position.z);
   ui('buffs','text',[shieldOn?'🛡️ щит':'',magnetUntil>now?'🧲 '+Math.ceil(magnetUntil-now)+'с':'',slowUntil>now?'⏳ '+Math.ceil(slowUntil-now)+'с':''].filter(Boolean).join('   '));
 }
-function updFalling(dt){for(const c of items)if(!c.col&&c.fall){c.m.position.y=Math.max(.55,c.m.position.y-dt*9);if(c.m.position.y<=.55)c.fall=false;}}
+function updFalling(dt){for(const c of items){if(c.col)continue;
+  if(c.fall){c.m.position.y=Math.max(.55,c.m.position.y-dt*9);if(c.m.position.y<=.55)c.fall=false;}
+  // монеты «Монетного дождя» исчезают через ~9 с, последние 2.5 с мигают
+  if(c.ttl!==undefined){c.ttl-=dt;if(c.ttl<=0){c.col=1;c.lg.remove(c.m);}else c.m.visible=c.ttl>2.5||Math.floor(c.ttl*8)%2===0;}}}
 function resetExtras(){shieldOn=false;magnetUntil=0;slowUntil=0;if(shieldRing)shieldRing.visible=false;ui('buffs','text','');}
 
 /* ---------- музыка: своя мелодия для каждой локации ---------- */
@@ -1953,7 +1959,7 @@ function genLane(row){
 let fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;abilityCd=0;abilityUsed=0;crystalCharges=0;document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
 function tryJump(dc,dr,hi=0){
   if(over||paused||shOp||inMenu)return;
-  if(fs.jmp){if(fs.jp>.35)queuedMove=[dc,dr,hi];return;}
+  if(fs.jmp)return;/* жёсткая блокировка: новый прыжок только после приземления */
   lastMove=hi?[0,1]:[dc,Math.sign(dr)];
   const here=lanes.get(fs.row);if(here&&isTraffic(here)&&here.obs.some(o=>{const d=(fs.x-o.mesh.position.x)*Math.sign(here.spd)-o.w/2;return d>0&&d<1.4;}))questAdd('near',1);
   if(!hi&&dr===1&&cSk==='dart'&&abilityTime>0){genLane(fs.row+2);const t2=lanes.get(fs.row+2);if(!t2.trees.has(Math.round(fs.x/2)))dr=2;}
@@ -2044,7 +2050,7 @@ function renderShop(){
   const s=SKINS.find(x=>x.id===selSkin),own=skinOwned(s.id),paint=findPaint(s.id,selPaint),pOwn=paintOwned(s.id,selPaint);
   document.getElementById('sname').textContent=s.name;
   const r=document.getElementById('srar');r.textContent='✦ '+s.rarity;r.style.color=rarityColor[s.rarity];
-  document.getElementById('sabil').innerHTML='<b>Q • '+ABIL[s.id][0]+'</b><br>'+ABIL[s.id][1];
+  document.getElementById('sabil').innerHTML='<b>Q • '+ABIL[s.id][0]+'</b><br>'+ABIL[s.id][1]+(s.id==='keeper'?'':'<br><span style="color:#facc15">⏱ Перезарядка: '+abCdOf(s.id)+' с</span>');
   const sw=document.getElementById('swatches');sw.innerHTML='';
   paintList(s.id).forEach(p=>{const b=document.createElement('button');b.className='sw'+(p.id===selPaint?' sel':'');b.title=p.name;b.style.background=p.c?'linear-gradient(135deg,'+p.c.map(hexStr).join(',')+')':'linear-gradient(135deg,'+s.body+' 50%,'+hexStr(s.acc)+' 50%)';if(!paintOwned(s.id,p.id))b.textContent='🔒';b.onclick=()=>{selPaint=p.id;showPreview();renderShop();};sw.appendChild(b);});
   const act=document.getElementById('sact'),note=document.getElementById('pname');
@@ -2166,7 +2172,7 @@ function animate(){
       fs.jp+=dt/fs.jd;const t=Math.min(fs.jp,1);fs.x=THREE.MathUtils.lerp(fs.sx,fs.tx,t);if(fs.wr&&Math.abs(fs.x)>=13){const sg=fs.wr;fs.wr=0;edgeFlash(fs.x,fs.x-26*sg);fs.sx-=26*sg;fs.tx-=26*sg;fs.x-=26*sg;}frog.position.x=fs.x;frog.position.z=THREE.MathUtils.lerp(fs.sz,fs.tz,t);
       fb.position.y=Math.sin(t*Math.PI)*(fs.hi?3.8:1.35);if(fs.hi)fb.rotation.x=-t*Math.PI*2;
       const st=Math.sin(t*Math.PI)*.28;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.7,2.7,2.7);else fb.scale.set(1-st*.5,1+st,1-st*.5);
-      if(t>=1){fs.jmp=0;fs.hi=0;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1.2,.75,1.2);const cl=lanes.get(fs.row);if(cl&&cl.type==='grass')spPart(frog.position.x,.1,frog.position.z,cSk==='king'?0xfacc15:wMd===4?0xffffff:0xbadc58,8);splashOnLog();caramelStick();if(!iceSlide()&&queuedMove){const q=queuedMove;queuedMove=null;tryJump(...q);}}
+      if(t>=1){fs.jmp=0;fs.hi=0;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1.2,.75,1.2);const cl=lanes.get(fs.row);if(cl&&cl.type==='grass')spPart(frog.position.x,.1,frog.position.z,cSk==='king'?0xfacc15:wMd===4?0xffffff:0xbadc58,8);splashOnLog();caramelStick();queuedMove=null;iceSlide();/* проверка воды/брёвен идёт ниже в этом же кадре, до любого нового прыжка */}
     }else{fs.idle+=dt*5;const br=Math.sin(fs.idle)*.04;fb.position.y=cSk==='ghost'?.2+Math.sin(fs.idle)*.12:0;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.15,2.15,2.15);else if(cSk!=='robot'||abilityTime<=0)fb.scale.set(THREE.MathUtils.lerp(fb.scale.x,1+br,12*dt),THREE.MathUtils.lerp(fb.scale.y,1-br,12*dt),THREE.MathUtils.lerp(fb.scale.z,1+br,12*dt));}
   }
   if(galaxyHole){const h=galaxyHole;for(const c of items){if(c.col)continue;const wp=c.m.getWorldPosition(new THREE.Vector3()),dx=h.x-wp.x,dz=h.z-wp.z,dist=Math.hypot(dx,dz);if(dist<h.radius&&Math.abs(c.row-fs.row)<=4){c.galaxySucked=1;const pull=Math.min(1,dt*(3.8+6/(dist+.45)));wp.x+=dx*pull;wp.z+=dz*pull;c.m.parent.worldToLocal(wp);c.m.position.copy(wp);if(dist<.82){c.col=1;c.lg.remove(c.m);if(!testerMode){coins++;questAdd('coins',1);localStorage.setItem('f3_cn',coins);}updStats();spPart(h.x,.8,h.z,0xfacc15,12);showFloat('+1 ●',h.x,1.25,h.z,0xfacc15);}}}}
