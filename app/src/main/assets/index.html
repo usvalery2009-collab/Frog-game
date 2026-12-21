@@ -262,7 +262,7 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 <style>#btn-shop,#btn-quests{position:relative}
 .nbadge{display:none;position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;color:#fff;font:900 12px/14px system-ui;text-align:center;box-shadow:0 0 10px #ef4444;pointer-events:none}
 .hasnew .nbadge{display:block}
-</style><style>#qtoast{white-space:normal;width:max-content;text-align:center;line-height:1.35;border-radius:18px}</style></head><body>
+</style><style>#qtoast{white-space:normal;width:max-content;text-align:center;line-height:1.35;border-radius:18px}</style><style>#wbadge{white-space:nowrap;border:1px solid transparent}#wbadge.flash{animation:secflash 1.6s ease-out}@keyframes secflash{0%,35%{background:rgba(250,204,21,.92);color:#111827;border-color:#fff;box-shadow:0 0 18px #facc15}}</style></head><body>
 <div id="menu">
   <div class="mtop"><div class="mbadge mb-l">🏆 <b id="mhsc">0</b></div><h1 class="mtitle">🐸 ЛЯГУШАТНИК 3D</h1><div class="mbadge mb-r"><span class="cico"></span><b id="mcn">0</b></div></div>
   <div class="mbtns"><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" id="btn-shop" onclick="openShop()"><i class="nbadge">!</i><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" id="btn-quests" onclick="openQuests()"><i class="nbadge">!</i><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
@@ -292,7 +292,7 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 <div class="shopwrap"><div class="side"><div id="preview"></div><div class="sinfo"><div id="sname"></div><div id="srar"></div><div id="sabil"></div></div><div id="pname"></div><div id="swatches"></div><button class="btn1" id="sact" onclick="shopAction()"></button><div id="shint"></div></div><div id="sgrid"></div></div></div>
 <div id="pause" class="modal"><h2>⏸ Пауза</h2><p>Игра остановлена</p><button class="btn2" id="bedit2" onclick="openEditor()">🕹️ Настроить кнопки</button><button class="btn1" onclick="resumeGame()">▶ Продолжить</button><button class="btn2" onclick="goMenu()">🏠 Меню</button></div>
 <div id="quests" class="modal"><div class="head"><div id="qring"><span id="qpct"></span></div><div class="grow"><h3>Квесты</h3><small id="qsum"></small></div><button class="x" onclick="closeQuests()">✕</button></div><div id="qviews"><button class="chip on" id="qv-gen" onclick="setQView('gen')">📜 Общие</button><button class="chip" id="qv-loc" onclick="setQView('loc')">🗺 Локации <i id="qv-n"></i></button></div><div id="qtabs"></div><button class="btn1" id="qall" onclick="qClaimAll()"></button><div id="quest-list"></div></div>
-<div id="places" class="modal"><div class="head"><div class="grow"><h3>Локации</h3><small>Каждые 25 дорожек — новая из открытых, повторы только после полного круга. Новую локацию открывает первый же дошедший до неё забег — или купи её за монеты</small></div><button class="x" onclick="closePlaces()">✕</button></div><div id="plist"></div></div>
+<div id="places" class="modal"><div class="head"><div class="grow"><h3>Локации</h3><small>Каждый сектор (25 дорожек, «Большой» — 50) — новая из открытых, повторы только после полного круга. Новую локацию открывает первый же дошедший до неё забег — или купи её за монеты</small></div><button class="x" onclick="closePlaces()">✕</button></div><div id="plist"></div></div>
 <div id="settings" class="modal"><div class="head"><div class="grow"><h3>Настройки</h3></div><button class="x" onclick="closeSettings()">✕</button></div><p>Графика</p><div class="row"><button class="chip" data-q="auto" onclick="setQuality('auto')">Авто</button><button class="chip" data-q="high" onclick="setQuality('high')">Красиво</button><button class="chip" data-q="fast" onclick="setQuality('fast')">Макс. FPS</button></div><div class="row"><button class="chip" id="bmus" onclick="toggleMusic()">🎵 Музыка</button><button class="chip" id="bfps" onclick="toggleFps()">Счётчик FPS</button><button class="chip" onclick="tCtrl()">Кнопки / свайпы</button><button class="chip" id="bedit" onclick="openEditor()">🕹️ Настроить кнопки</button></div></div>
 <div id="edit-dim"></div><div id="editor"><div id="ed-name">Перетащи кнопку пальцем</div>
 <label><span id="ed-sl">Размер</span><input type="range" id="ed-size" min="60" max="180" step="5"></label>
@@ -584,10 +584,20 @@ function extendRoute(){
 }
 // первый круг: выбранный старт, затем закрытая локация (открывается уже на 25-й дорожке), затем остальные открытые
 function buildRoute(){
+  sectors=[];modDeck=[];
   const open=openCount(),rest=shuffle([...Array(open).keys()].filter(i=>i!==startBiome));
   route=[startBiome,...(open<BIOMES.length?[open]:[]),...rest];
 }
-function biomeIndex(row){const seg=Math.floor(Math.max(0,row)/BIOME_LEN);while(route.length<=seg)extendRoute();return route[seg];}
+/* разновидности секторов: колода из 4, без двух одинаковых подряд. Сектор = {i,bi,mod,start,len} */
+let sectors=[],modDeck=[];
+function nextMod(){if(!modDeck.length){modDeck=shuffle(['std','big','norail','rail']);const last=sectors.length&&sectors[sectors.length-1].mod;if(modDeck[0]===last)modDeck.push(modDeck.shift());}return modDeck.shift();}
+function sectorAt(row){
+  const r=Math.max(0,row);let last=sectors[sectors.length-1];
+  while(!last||r>=last.start+last.len){const i=sectors.length;while(route.length<=i)extendRoute();const mod=nextMod();last={i,bi:route[i],mod,start:last?last.start+last.len:0,len:mod==='big'?50:BIOME_LEN};sectors.push(last);}
+  for(let k=sectors.length-1;;k--)if(r>=sectors[k].start)return sectors[k];
+}
+function biomeIndex(row){return sectorAt(row).bi;}
+function modName(m,bi){const pl=bi===9;return m==='big'?'Большая':m==='norail'?(pl?'Без самолётов':'Без поездов'):m==='rail'?(pl?'Только самолёты':'Только поезда'):'';}
 
 /* ---------- квесты ---------- */
 const QCATS=[['run','🏁','Забеги'],['coin',CS,'Монеты'],['trick','🤸','Трюки'],['boom','💥','Разгром'],['fun','🤪','Приколы'],['coll','🎨','Коллекция']];
@@ -703,26 +713,36 @@ function renderQuests(){
 /* ===== обновление 36: квесты по локациям. localStorage 'f3_locq' = {p:{id:прогресс},c:[забранные id]} ===== */
 const LQ=(id,bi,icon,name,desc,stat,goal,reward,run)=>({id,bi,icon,name,desc,stat,goal,reward,run:!!run});
 const LOCQ=[
- LQ('l0a',0,'🪵','Бревновоз','Запрыгни на 60 брёвен на Лугу.','logs',60,110),
- LQ('l0b',0,'🌿','Луговой марафон','Пройди 60 дорожек на Лугу (за все забеги).','rows',60,170),
- LQ('l1a',1,'🏜️','Из-под колёс','30 раз уйди из-под транспорта в Пустыне.','near',30,180),
- LQ('l1b',1,'🌵','Караван','Собери 30 монет в Пустыне (за все забеги).','coins',30,150),
- LQ('l2a',2,'❄️','Снежный кладоискатель','Собери 75 монет в Тихих снегах.','coins',75,140),
- LQ('l2b',2,'🧊','Без остановки','Сделай 28 прыжков подряд без остановки в снегах.','streak',28,210,1),
- LQ('l3a',3,'🌋','По плотам над лавой','Запрыгни на 75 плотов в Вулкане.','logs',75,200),
- LQ('l3b',3,'🔥','Огненный марафон','Пройди 50 дорожек в Вулкане (за все забеги).','rows',50,220),
- LQ('l4a',4,'🌃','Неоновый дрифт','40 раз уйди из-под транспорта в Неон-сити.','near',40,210),
- LQ('l4b',4,'💠','Неоновая жила','Собери 100 монет в Неон-сити.','coins',100,170),
- LQ('l5a',5,'🔦','Космический стрелок','Выстрели лазером 40 раз в Космосе.','lasers',40,180),
- LQ('l5b',5,'☄️','Чистка орбиты','Уничтожь 60 объектов транспорта в Космосе.','destroyed',60,250),
- LQ('l6a',6,'🌴','Лианы и плоты','Запрыгни на 90 плотов в Джунглях.','logs',90,170),
- LQ('l6b',6,'🦘','Прыжок через чащу','Сделай 25 суперпрыжков в Джунглях.','supers',25,180),
- LQ('l7a',7,'🎃','Ночной сборщик','Подбери 15 бонусов на Кладбище.','bonuses',15,180),
- LQ('l7b',7,'👻','Ночная прогулка','Пройди 50 дорожек на Кладбище (за все забеги).','rows',50,240),
- LQ('l8a',8,'🍭','Сладкоежка','Собери 40 монет в Сладостях (за все забеги).','coins',40,180),
- LQ('l8b',8,'🍬','Карамельный скакун','Сделай 20 суперпрыжков в Сладостях.','supers',20,200),
- LQ('l9a',9,'✈️','Под крылом','Переживи 25 пролётов самолёта мимо тебя на ВПП в Аэропорту.','plane',25,280),
- LQ('l9b',9,'🛫','Взлётная полоса','Пройди 45 дорожек в Аэропорту (за все забеги).','rows',45,250)
+ LQ('l0a',0,'🪵','Бревновоз','Запрыгни на 60 брёвен на Лугу.','logs',60,200),
+ LQ('l0big',0,'📏','Долгий покос','Пройди «Большой» сектор Луга (50 дорожек).','bigpass',1,220),
+ LQ('l0dg',0,'🚂','Перед паровозом','5 раз за забег спрыгни с путей перед поездом на Лугу.','tdodge',5,260,1),
+ LQ('l1a',1,'🏜️','Из-под колёс','30 раз уйди из-под транспорта в Пустыне.','near',30,260),
+ LQ('l1rc',1,'🚂','Пыльный экспресс','Пройди «Только поезда» в Пустыне без способности и лазера.','railclean',1,320),
+ LQ('l1bc',1,'💰','Большой караван','Собери 25 монет за один «Большой» сектор Пустыни.','bigcoins',25,300,1),
+ LQ('l2a',2,'❄️','Снежный кладоискатель','Собери 75 монет в Тихих снегах.','coins',75,220),
+ LQ('l2bg',2,'🏔️','Долгая зима','Пройди «Большой» сектор в снегах без способности и лазера.','bigclean',1,350),
+ LQ('l2nr',2,'🛷','Санный путь','Пройди «Без поездов» в снегах без способности и лазера.','norailclean',1,240),
+ LQ('l3a',3,'🌋','По плотам над лавой','Запрыгни на 75 плотов в Вулкане.','logs',75,250),
+ LQ('l3rc',3,'🚇','Огненный экспресс','Пройди «Только поезда» в Вулкане без способности и лазера.','railclean',1,380),
+ LQ('l3bg',3,'🌋','Дважды через пекло','Пройди 2 «Больших» сектора Вулкана.','bigpass',2,400),
+ LQ('l4a',4,'🌃','Неоновый дрифт','40 раз уйди из-под транспорта в Неон-сити.','near',40,280),
+ LQ('l4dg',4,'⚡','Неоновый тореро','6 раз за забег спрыгни с путей перед поездом в Неон-сити.','tdodge',6,350,1),
+ LQ('l4bc',4,'💎','Ночной джекпот','Собери 30 монет за один «Большой» сектор Неон-сити.','bigcoins',30,360,1),
+ LQ('l5a',5,'🔦','Космический стрелок','Выстрели лазером 40 раз в Космосе.','lasers',40,220),
+ LQ('l5bg',5,'🛰️','Дальний рейс','Пройди «Большой» сектор в Космосе без способности и лазера.','bigclean',1,400),
+ LQ('l5rc',5,'🚀','Космопоезд','Пройди «Только поезда» в Космосе без способности и лазера.','railclean',1,380),
+ LQ('l6a',6,'🌴','Лианы и плоты','Запрыгни на 90 плотов в Джунглях.','logs',90,220),
+ LQ('l6bc',6,'🍌','Клад джунглей','Собери 30 монет за один «Большой» сектор Джунглей.','bigcoins',30,340,1),
+ LQ('l6nr',6,'🐒','Тихая тропа','Собери 16 монет за один сектор «Без поездов» в Джунглях.','norailcoins',16,300,1),
+ LQ('l7a',7,'🎃','Ночной сборщик','Подбери 15 бонусов на Кладбище.','bonuses',15,230),
+ LQ('l7rc',7,'👻','Поезд-призрак','Пройди «Только поезда» на Кладбище без способности и лазера.','railclean',1,400),
+ LQ('l7dg',7,'💀','На волосок','6 раз за забег спрыгни с путей перед поездом на Кладбище.','tdodge',6,350,1),
+ LQ('l8a',8,'🍭','Сладкоежка','Собери 40 монет в Сладостях (за все забеги).','coins',40,220),
+ LQ('l8bc',8,'🧁','Сладкий куш','Собери 35 монет за один «Большой» сектор Сладостей.','bigcoins',35,380,1),
+ LQ('l8bg',8,'🍫','Марафон без сахара','Пройди «Большой» сектор Сладостей без способности и лазера.','bigclean',1,400),
+ LQ('l9a',9,'✈️','Под крылом','Переживи 25 пролётов самолёта мимо тебя на ВПП в Аэропорту.','plane',25,300),
+ LQ('l9rc',9,'🛫','Час пик на ВПП','Пройди «Только самолёты» без способности и лазера.','railclean',1,450),
+ LQ('l9dg',9,'🛬','Из-под шасси','8 раз за забег спрыгни с ВПП перед самолётом.','tdodge',8,420,1)
 ];
 let locq;try{locq=JSON.parse(localStorage.getItem('f3_locq')||'{}')||{};}catch(e){locq={};}
 if(!locq.p||typeof locq.p!=='object')locq.p={};if(!Array.isArray(locq.c))locq.c=[];
@@ -743,8 +763,27 @@ function locAdd(bi,key,n,abs){
   }
   if(ch)saveLoc();
 }
+let secRun=null;
+function newSecRun(sc){return{i:sc.i,bi:sc.bi,mod:sc.mod,coins:0,dirty:abilityTime>0};}
+function sectorStep(){ // вызывается только после приземления живой лягушки
+  const sc=sectorAt(fs.row);if(secRun&&sc.i<=secRun.i)return;
+  const p=secRun;secRun=newSecRun(sc);
+  if(!p||testerMode||sc.i!==p.i+1)return;
+  if(p.mod==='big'){locAdd(p.bi,'bigpass',1);if(!p.dirty)locAdd(p.bi,'bigclean',1);}
+  else if(!p.dirty&&(p.mod==='rail'||p.mod==='norail'))locAdd(p.bi,p.mod+'clean',1);
+}
+function secHook(stat,n){
+  if(!secRun)return;
+  if(stat==='skills'||stat==='lasers'||stat==='revive'){secRun.dirty=true;return;}
+  if(stat==='coins'&&sectorAt(fs.row).i===secRun.i){secRun.coins+=n;if(secRun.mod==='big'||secRun.mod==='norail')locAdd(secRun.bi,secRun.mod+'coins',secRun.coins,true);}
+}
+function trainDodge(lane){ // прыжок с путей прямо перед поездом/самолётом; один поезд — не чаще раза в 1.5 с
+  if(testerMode)return;const now=clk.elapsedTime;
+  for(const o of lane.obs){if(!o.train)continue;const d=(fs.sx-o.mesh.position.x)*Math.sign(lane.spd)-o.w/2;if(d>0&&d<4&&(o.dodgeT===undefined||now-o.dodgeT>1.5)){o.dodgeT=now;locAdd(biomeIndex(lane.row),'tdodge',1);break;}}
+}
 function locHook(stat,n){
   if(testerMode||inMenu)return;
+  secHook(stat,n);
   const bi=biomeIndex(fs.row);
   if(stat==='jumps'){const t=performance.now();locStreak=(t-locLastJ<1500)?locStreak+1:1;locLastJ=t;locAdd(bi,'streak',locStreak,true);return;}
   if(stat==='backsteps'){locStreak=0;return;}
@@ -1648,10 +1687,12 @@ function updW(dt){
   updWeather(dt);
 }
 const flakeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),g=q.createRadialGradient(16,16,2,16,16,15);g.addColorStop(0,'#fff');g.addColorStop(.6,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,32,32);return new THREE.CanvasTexture(c);})();
-const skyCol=new THREE.Color(0x87ceeb);let curBiome=-1;
+const skyCol=new THREE.Color(0x87ceeb);let curBiome=-1,curSec=-1;
 function updWeather(dt){
   const bi=inMenu?0:biomeIndex(fs.row),b=BIOMES[bi],k=Math.min(1,dt*1.5);
-  if(curBiome!==bi){curBiome=bi;wMd=bi;document.getElementById('wbadge').textContent=b.icon+' '+b.name;skyCol.setHex(b.sky);rain.visible=b.weather==='rain';snow.visible=['snow','sand','ember','stars','leaves','wisp','candy'].includes(b.weather);if(snow.visible){snow.material.color.setHex({snow:0xffffff,sand:0xfde68a,ember:0xfb923c,stars:0xe9d5ff,leaves:0x86efac,wisp:0xbef264,candy:0xfff1a8}[b.weather]);snow.material.map=b.weather==='snow'?flakeTex:null;snow.material.alphaTest=b.weather==='snow'?.05:0;snow.material.depthWrite=b.weather!=='snow';snow.material.needsUpdate=true;snow.material.size={snow:.22,sand:.1,ember:.18,stars:.14,leaves:.24,wisp:.2,candy:.2}[b.weather];}}
+  const sc=inMenu?null:sectorAt(fs.row);
+  if(sc&&sc.i!==curSec){curSec=sc.i;const el=document.getElementById('wbadge'),mn=modName(sc.mod,sc.bi);el.textContent=BIOMES[sc.bi].icon+' '+BIOMES[sc.bi].name+(mn?' • '+mn:'');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+  if(curBiome!==bi){curBiome=bi;wMd=bi;skyCol.setHex(b.sky);rain.visible=b.weather==='rain';snow.visible=['snow','sand','ember','stars','leaves','wisp','candy'].includes(b.weather);if(snow.visible){snow.material.color.setHex({snow:0xffffff,sand:0xfde68a,ember:0xfb923c,stars:0xe9d5ff,leaves:0x86efac,wisp:0xbef264,candy:0xfff1a8}[b.weather]);snow.material.map=b.weather==='snow'?flakeTex:null;snow.material.alphaTest=b.weather==='snow'?.05:0;snow.material.depthWrite=b.weather!=='snow';snow.material.needsUpdate=true;snow.material.size={snow:.22,sand:.1,ember:.18,stars:.14,leaves:.24,wisp:.2,candy:.2}[b.weather];}}
   scene.background.lerp(skyCol,k);scene.fog.color.copy(scene.background);
   amb.intensity=THREE.MathUtils.lerp(amb.intensity,b.amb,k);dir.intensity=THREE.MathUtils.lerp(dir.intensity,b.dir,k);
   [rain,snow].forEach((pt,idx)=>{if(!pt.visible)return;const a=pt.geometry.attributes.position.array,w=idx?b.weather:'rain',vy=w==='rain'?-22:w==='snow'?-4.5:w==='ember'?3:w==='sand'?-.8:w==='leaves'?-2:w==='wisp'?.5:w==='candy'?-3:0,vx=w==='sand'?9:0;for(let i=0;i<a.length;i+=3){a[i+1]+=vy*dt;a[i]+=vx*dt+(idx?Math.sin(clk.elapsedTime*2+i)*dt:0);if(a[i+1]<0||a[i+1]>20||Math.abs(a[i]-frog.position.x)>22||Math.abs(a[i+2]-frog.position.z)>24){a[i+1]=vy>0?0:w==='sand'||w==='stars'?Math.random()*10:20;a[i]=frog.position.x+(Math.random()-.5)*36;a[i+2]=frog.position.z+(Math.random()-.5)*36;}}pt.geometry.attributes.position.needsUpdate=true;});
@@ -3304,7 +3345,7 @@ function starModel(){
   const g=new THREE.Group();g.add(new THREE.Sprite(starMat));return g;
 }
 function placeStar(l){
-  const seg=Math.floor(l.row/BIOME_LEN);if(starDone.has(seg)||l.row<starAim.get(seg))return;
+  const seg=sectorAt(l.row).i;if(starDone.has(seg)||l.row<starAim.get(seg))return;
   const busy=c=>l.trees.has(c)||(l.haz&&l.haz.cells&&l.haz.cells.has(c))||items.some(i=>i.row===l.row&&Math.abs(i.m.position.x-c*2)<.5);
   const cols=[-4,-3,-2,-1,0,1,2,3,4].filter(c=>!busy(c));if(!cols.length)return;
   const col=pick(cols),m=starModel();m.position.set(col*2,1,0);l.lg.add(m);l.star={col,m};starDone.add(seg);
@@ -3754,9 +3795,13 @@ function genLane(row){
 function genLane0(row){
   if(lanes.has(row))return;
   const lg=new THREE.Group();lg.position.z=-row*2;let tp='grass';
-  if(row>1){const r=Math.random();tp=r<.27?'grass':r<.61?'road':r<.91?'water':'rail';}
+  const mod=sectorAt(row).mod;
+  if(row>1){const r=Math.random();
+    if(mod==='norail')tp=r<.28?'grass':r<.68?'road':'water';
+    else if(mod==='rail'){tp=r<.25?'grass':r<.78?'rail':'water';const a=lanes.get(row-1),c=lanes.get(row-2);if(a&&c&&a.type!=='grass'&&c.type!=='grass')tp='grass';} // островок не реже чем через 2 полосы
+    else tp=r<.27?'grass':r<.61?'road':r<.91?'water':'rail';}
   const neon=biomeIndex(row)===4;
-  if(neon){ // честная сложность: не больше 2 полос транспорта и 3 опасных полос подряд
+  if(neon&&mod!=='rail'){ // честная сложность: не больше 2 полос транспорта и 3 опасных полос подряд
     const prev=[1,2,3].map(k=>lanes.get(row-k)),traffic=l=>!!l&&(l.type==='road'||l.type==='rail'),busy=t=>t==='road'||t==='rail';
     if(prev.every(l=>l&&l.type!=='grass'))tp='grass';
     else if(busy(tp)&&traffic(prev[0])&&traffic(prev[1]))tp='grass';
@@ -3764,7 +3809,7 @@ function genLane0(row){
   }
   if(forceGrass.has(row))tp='grass';
   const bi=biomeIndex(row),b=BIOMES[bi];
-  if(bi===2&&row>1){const seg=Math.floor(row/BIOME_LEN);if(!starAim.has(seg))starAim.set(seg,Math.max(row,seg*BIOME_LEN+3)+Math.floor(Math.random()*12));if(!starDone.has(seg)&&row%BIOME_LEN>=20)tp='grass';}
+  if(bi===2&&row>1){const sc=sectorAt(row),seg=sc.i;if(!starAim.has(seg))starAim.set(seg,Math.max(row,sc.start+3)+Math.floor(Math.random()*12));if(!starDone.has(seg)&&row-sc.start>=sc.len-5)tp='grass';}
   const floorMat=tp==='road'||tp==='rail'?M(b.road):tp==='water'?M(b.water,b.glow?{emissive:b.water,emissiveIntensity:.45}:{roughness:.25}):M(b.g[Math.abs(row)%2]);
   const fx=biomeFloors()[bi];let fm=fx&&fx[tp==='rail'&&!fx.rail?'road':tp];if(Array.isArray(fm))fm=fm[Math.abs(row)%2];const fl=mkB(80,tp==='water'?.7:1,2,fm||floorMat,0,tp==='water'?-.65:-.5,0);fl.receiveShadow=true;lg.add(fl);
   const lo={row,type:tp,lg,obs:[],trees:new Set(),spd:0,dir:Math.random()<.5?1:-1},df=Math.min(2,1+Math.floor(score/15)*.14);
@@ -3810,6 +3855,7 @@ function tryJump(dc,dr,hi=0){
     genLane(nr);const tl=lanes.get(nr);fs.rot=Math.atan2(-dc,dr);if(cSk!=='ghost'&&tl&&tl.type==='grass'&&tl.trees.has(nc))return;
     if(keeperWaterBlock(nr,nc*2,fs.sticky?.34:.14))return;pSnd('jmp');fs.jmp=1;fs.hi=0;fs.jp=0;fs.jd=fs.sticky?.34:.14;fs.sticky=0;fs.sx=frog.position.x;fs.x=frog.position.x;fs.sz=frog.position.z;fs.tx=nc*2+26*wr;fs.wr=wr;fs.tz=-nr*2;fs.row=nr;
   }
+  if(here&&here.type==='rail'&&fs.row!==here.row)trainDodge(here);
   questAdd('jumps',1);if(hi)questAdd('supers',1);if(dr<0)questAdd('backsteps',1);zenTime=0;
   syncScore();
   for(let r=fs.row-6;r<=fs.row+18;r++)genLane(r);
@@ -3863,13 +3909,14 @@ function goMenu(){
   updStats();
 }
 function startGame(){
-  flushDialog();clearTimeout(overTimer);shOp=0;invulnUntil=0;queuedMove=null;reviveUsed=false;runCounted=false;runStartCoins=coins;runStartRecord=hsc;skillUsedRun=false;laserUsedRun=false;runPicked=0;zenTime=0;lastLogRow=-1;curBiome=-1;inMenu=0;over=0;paused=0;edgeG.visible=true;camLX=0;document.getElementById('tester-badge').style.display=testerMode?'block':'none';combo=0;comboTimer=0;score=0;pond.visible=false;pondFrogs.visible=false;clearWorld();
+  flushDialog();clearTimeout(overTimer);shOp=0;invulnUntil=0;queuedMove=null;reviveUsed=false;runCounted=false;runStartCoins=coins;runStartRecord=hsc;skillUsedRun=false;laserUsedRun=false;runPicked=0;zenTime=0;lastLogRow=-1;curBiome=-1;curSec=-1;inMenu=0;over=0;paused=0;edgeG.visible=true;camLX=0;document.getElementById('tester-badge').style.display=testerMode?'block':'none';combo=0;comboTimer=0;score=0;pond.visible=false;pondFrogs.visible=false;clearWorld();
   document.getElementById('sc').innerText='0';document.getElementById('combo').style.display='none';document.getElementById('pause').style.display='none';document.getElementById('menu').style.display='none';document.getElementById('over').style.display='none';
   document.getElementById('ui').style.display='flex';document.getElementById('wbadge').style.display='block';document.getElementById('skills').style.display='flex';document.getElementById('hint').style.display='block';
   if(shT)document.getElementById('touch-ui').style.display='flex';applyLayout();
   fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;crystalCharges=0;abLoad();document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
-  locRun={};locStreak=0;locLastJ=0;
+  locRun={};locStreak=0;locLastJ=0;secRun=null;
   buildRoute();for(let r=-6;r<=18;r++)genLane(r);
+  secRun=newSecRun(sectorAt(0));
 }
 let menuLeaving=false;
 function playFromMenu(){ // плавное скрытие меню → старт забега
@@ -4070,6 +4117,7 @@ if(l.turtleUntil>clk.elapsedTime){o.mesh.userData.turtleStop=1;}else{o.mesh.user
       if(!onL){if(clk.elapsedTime>=invulnUntil)gameOver('Лягушка упала в воду!',0x1e90ff);}else if(Math.abs(fs.x)>=13){const sg=Math.sign(fs.x);edgeFlash(fs.x,fs.x-26*sg);fs.x-=26*sg;frog.position.x=fs.x;}
     }
   }
+  if(!over&&!fs.jmp)sectorStep();
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,frog.position.x*.55+5,5*dt)+(camShake?(Math.random()-.5)*camShake:0);camera.position.z=THREE.MathUtils.lerp(camera.position.z,frog.position.z+13*zoom(),5*dt);camera.position.y=14*zoom();scene.fog.density=.022/zoom();
   if(camShake>0)camShake=Math.max(0,camShake-dt*1.8);camLX+=(frog.position.x*.4-camLX)*Math.min(1,dt*8);camera.lookAt(camLX+(camShake?(Math.random()-.5)*camShake:0),0,frog.position.z-(isLand()?5:3));updEdges();dir.position.set(camera.position.x+10,30,camera.position.z+5);dir.target=frog;renderer.render(scene,camera);
 }
