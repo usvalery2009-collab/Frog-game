@@ -262,7 +262,7 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 <style>#btn-shop,#btn-quests{position:relative}
 .nbadge{display:none;position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;color:#fff;font:900 12px/14px system-ui;text-align:center;box-shadow:0 0 10px #ef4444;pointer-events:none}
 .hasnew .nbadge{display:block}
-</style></head><body>
+</style><style>#qtoast{white-space:normal;width:max-content;text-align:center;line-height:1.35;border-radius:18px}</style></head><body>
 <div id="menu">
   <div class="mtop"><div class="mbadge mb-l">🏆 <b id="mhsc">0</b></div><h1 class="mtitle">🐸 ЛЯГУШАТНИК 3D</h1><div class="mbadge mb-r"><span class="cico"></span><b id="mcn">0</b></div></div>
   <div class="mbtns"><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" id="btn-shop" onclick="openShop()"><i class="nbadge">!</i><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" id="btn-quests" onclick="openQuests()"><i class="nbadge">!</i><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
@@ -664,6 +664,9 @@ function trackQuest(stat,fn){if(testerMode)return;const open=QUESTS.filter(q=>q.
 function questAdd(stat,n=1){trackQuest(stat,()=>qstats[stat]=(qstats[stat]||0)+n);}
 function questMax(stat,v){if(v>(qstats[stat]||0))trackQuest(stat,()=>qstats[stat]=v);}
 function rewardText(r){if(typeof r==='number')return CS+' '+r;if(r.skin)return'🐸 Скин «'+SKINS.find(s=>s.id===r.skin).name+'»';const a=r.paint.split(':');return'🎨 Перекрас «'+findPaint(a[0],a[1]).name+'» для «'+SKINS.find(x=>x.id===a[0]).name+'»';}
+const skinQuest=sid=>QUESTS.find(q=>q.reward.skin===sid);
+QUESTS.forEach(q=>{const id=q.reward.skin;if(id&&qclaimed.includes(q.id)&&!unl.includes(id)){unl.push(id);localStorage.setItem('f3_un',JSON.stringify(unl));}});
+function skinQuestToast(q){const t=document.getElementById('qtoast');t.innerHTML='🔒 Квест «'+q.name+'»: '+q.desc+' ('+questProgress(q)+' / '+q.goal+')'+(isReady(q)?'<br>Готово — забери награду в «Квестах»!':'');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500);}
 function giveReward(r){
   if(typeof r==='number')coins+=r;
   else if(r.skin){if(unl.includes(r.skin))coins+=Math.round(SKINS.find(s=>s.id===r.skin).price/2);else{unl.push(r.skin);localStorage.setItem('f3_un',JSON.stringify(unl));}}
@@ -811,7 +814,7 @@ function resumeGame(){paused=0;document.getElementById('pause').style.display='n
 const BIOME_COST=[0,15,30,60,100,150,200,260,330,410];
 function updBadges(){
   const q=!testerMode&&(QUESTS.some(isReady)||LOCQ.some(locReady));
-  const shop=!testerMode&&(SKINS.some(k=>!k.secret&&!skinOwned(k.id)&&coins>=k.price)||(qstats.biome<BIOMES.length&&coins>=BIOME_COST[qstats.biome]));
+  const shop=!testerMode&&(SKINS.some(k=>!k.secret&&!skinQuest(k.id)&&!skinOwned(k.id)&&coins>=k.price)||(qstats.biome<BIOMES.length&&coins>=BIOME_COST[qstats.biome]));
   document.getElementById('btn-quests').classList.toggle('hasnew',q);document.getElementById('btn-shop').classList.toggle('hasnew',shop);
 }
 function updStats(){updBadges();['cn','mcn'].forEach(i=>document.getElementById(i).innerText=testerMode?'∞':coins);['hsc','mhsc'].forEach(i=>document.getElementById(i).innerText=hsc);document.getElementById('skcnt').innerText=unl.length+'/'+SKINS.length;document.getElementById('pcnt').textContent=SKINS.reduce((n,s)=>n+paintList(s.id).filter(p=>p.id!=='orig'&&(freePaints.includes(s.id+':'+p.id)||ownedPaints.includes(s.id+':'+p.id))).length,0)+'/'+SKINS.reduce((n,s)=>n+paintList(s.id).length-1,0);document.getElementById('acnt').textContent=ownedAcc.length+'/'+ACCS.length;}
@@ -3910,8 +3913,8 @@ function renderShop(){
   [...SKINS].sort((a,b)=>(a.secret||0)-(b.secret||0)||a.price-b.price).forEach(s=>{
     const own=skinOwned(s.id),c=document.createElement('div');c.className='tile'+(s.id===selSkin?' sel':'')+(own?'':' locked');c.style.setProperty('--r',rarityColor[s.rarity]);
     c.appendChild(thumb(s.id,skinPaint[s.id]||'orig'));
-    const n=document.createElement('b');n.textContent=s.name;const p=document.createElement('span');p.innerHTML=s.id===cSk?'✓ надет':own?'открыт':s.secret?'🔒 секрет':CS+' '+s.price;
-    c.append(n,p);c.onclick=()=>{selSkin=s.id;selPaint=skinPaint[s.id]||'orig';showPreview();renderShop();};g.appendChild(c);
+    const n=document.createElement('b');n.textContent=s.name;const p=document.createElement('span');p.innerHTML=s.id===cSk?'✓ надет':own?'открыт':s.secret?'🔒 секрет':skinQuest(s.id)?'🔒 За квест: '+skinQuest(s.id).name:CS+' '+s.price;
+    c.append(n,p);c.onclick=()=>{selSkin=s.id;selPaint=skinPaint[s.id]||'orig';showPreview();renderShop();const sq=skinQuest(s.id);if(sq&&!skinOwned(s.id))skinQuestToast(sq);};g.appendChild(c);
   });
   g.scrollTop=top;
   const s=SKINS.find(x=>x.id===selSkin),own=skinOwned(s.id),paint=findPaint(s.id,selPaint),pOwn=paintOwned(s.id,selPaint);
@@ -3929,8 +3932,9 @@ function renderShop(){
   else if(!pOwn){if(paint.quest){text='🔒 Только за квест';enabled=false;}else{text='Купить перекрас • '+paint.price+' '+CS;enabled=coins>=paint.price;}}
   else if(cSk===s.id&&(skinPaint[s.id]||'orig')===selPaint){text='✓ Надето';enabled=false;}
   else text='Надеть';
+  const sq=!own&&!testerMode?skinQuest(s.id):null;act.style.display=sq?'none':'';
   act.innerHTML=text;act.disabled=!enabled;
-  document.getElementById('shint').textContent=(!own||!pOwn)&&q?'Бесплатно за квест «'+q.name+'»':'';
+  document.getElementById('shint').textContent=sq?'🔒 За квест «'+sq.name+'»: '+sq.desc+' ('+questProgress(sq)+' / '+sq.goal+')':(!own||!pOwn)&&q?'Бесплатно за квест «'+q.name+'»':'';
 }
 function renderAccShop(){
   if(!selAcc)selAcc=ACCS[0].id;
@@ -3947,7 +3951,7 @@ function renderAccShop(){
   document.getElementById('sabil').innerHTML=a.desc+'<br>Надевается поверх любого скина.';
   const act=document.getElementById('sact');let text,enabled=true;
   if(!own){text='Купить • '+a.price+' '+CS;enabled=coins>=a.price;}else if(on)text='Снять';else text='Надеть';
-  act.innerHTML=text;act.disabled=!enabled;
+  act.style.display='';act.innerHTML=text;act.disabled=!enabled;
   document.getElementById('shint').textContent='';
 }
 function shopAction(){
@@ -3961,6 +3965,7 @@ function shopAction(){
   const s=SKINS.find(x=>x.id===selSkin),paint=findPaint(s.id,selPaint);
   if(!skinOwned(s.id)){
     if(s.secret)return;
+    const sq=skinQuest(s.id);if(sq&&!testerMode){skinQuestToast(sq);return;}
     if(testerMode)testerUnlocks.add(s.id);else{if(coins<s.price)return;coins-=s.price;unl.push(s.id);localStorage.setItem('f3_cn',coins);localStorage.setItem('f3_un',JSON.stringify(unl));}
     selPaint='orig';
   }else if(!paintOwned(s.id,selPaint)){
