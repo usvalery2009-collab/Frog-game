@@ -259,10 +259,13 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 .qgh{flex-shrink:0;text-align:left;font-weight:900;color:#e2e8f0;padding:8px 4px 0;font-size:15px}.qgh small{font-weight:600;color:#94a3b8;font-size:11px;margin-left:6px}
 .qcard.lock{opacity:.78}
 </style>
-</head><body>
+<style>#btn-shop,#btn-quests{position:relative}
+.nbadge{display:none;position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;color:#fff;font:900 12px/14px system-ui;text-align:center;box-shadow:0 0 10px #ef4444;pointer-events:none}
+.hasnew .nbadge{display:block}
+</style></head><body>
 <div id="menu">
   <div class="mtop"><div class="mbadge mb-l">🏆 <b id="mhsc">0</b></div><h1 class="mtitle">🐸 ЛЯГУШАТНИК 3D</h1><div class="mbadge mb-r"><span class="cico"></span><b id="mcn">0</b></div></div>
-  <div class="mbtns"><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" onclick="openShop()"><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" onclick="openQuests()"><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
+  <div class="mbtns"><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" id="btn-shop" onclick="openShop()"><i class="nbadge">!</i><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" id="btn-quests" onclick="openQuests()"><i class="nbadge">!</i><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
 </div>
 <div id="ui">
   <div class="grp"><div class="box">🏆 <span id="sc">0</span></div><div class="box" style="color:#94a3b8;font-size:13px">Макс: <span id="hsc">0</span></div><div class="box" style="color:#facc15"><span class="cico"></span><span id="cn">0</span></div></div>
@@ -590,58 +593,58 @@ function biomeIndex(row){const seg=Math.floor(Math.max(0,row)/BIOME_LEN);while(r
 const QCATS=[['run','🏁','Забеги'],['coin',CS,'Монеты'],['trick','🤸','Трюки'],['boom','💥','Разгром'],['fun','🤪','Приколы'],['coll','🎨','Коллекция']];
 const Q=(id,cat,icon,name,desc,stat,goal,reward)=>({id,cat,icon,name,desc,stat,goal,reward});
 const QUESTS=[
- Q('score20','run','🚶','Дальняя дорога','Доберись до 20-й дорожки.','best',20,50),
- Q('score40','run','🏃','Покоритель трассы','Доберись до 50-й дорожки.','best',50,{skin:'samurai'}),
- Q('score75','run','🏅','Легенда лягушатника','Доберись до 90-й дорожки.','best',90,{skin:'astronaut'}),
- Q('score120','run','👑','За горизонт','Набери 150 за один забег.','best',150,{skin:'crystal'}),
+ Q('score20','run','🚶','Дальняя дорога','Доберись до 50-й дорожки.','best',50,70),
+ Q('score40','run','🏃','Покоритель трассы','Доберись до 150-й дорожки.','best',150,{skin:'samurai'}),
+ Q('score75','run','🏅','Легенда лягушатника','Доберись до 270-й дорожки.','best',270,{skin:'astronaut'}),
+ Q('score120','run','👑','За горизонт','Набери 450 за один забег.','best',450,{skin:'crystal'}),
  Q('bio2','run','🏜️','Горячий песок','Дойди до пустыни.','biome',2,60),
  Q('bio3','run','⛄','Нос отмёрз','Дойди до снегов.','biome',3,90),
  Q('bio4','run','🌋','Не наступай на лаву','Дойди до вулкана.','biome',4,140),
  Q('bio6','run','🪐','Лягушка в космосе','Дойди до космоса.','biome',6,250),
- Q('rows500','run','🗺️','Путешественник','Пройди 1000 дорожек за всё время.','rows',1000,{skin:'turtle'}),
- Q('runs3','run','🔁','Не сдавайся','Заверши 3 забега.','runs',3,45),
- Q('runs10','run','🎮','Постоянный игрок','Заверши 10 забегов.','runs',10,100),
- Q('runs30','run','🎖️','Ветеран','Заверши 30 забегов.','runs',30,220),
- Q('coins10','coin',CS,'Сборщик монет','Собери 10 монет.','coins',10,35),
- Q('coins50','coin','🌧️','Монетный дождь','Собери 50 монет.','coins',50,90),
- Q('coins150','coin','🏦','Золотая копилка','Собери 150 монет.','coins',150,180),
- Q('coins300','coin','🐝','Трудолюбивая пчёлка','Собери 600 монет.','coins',600,{skin:'bee'}),
- Q('run25','coin','🤑','Жадина','Собери 25 монет за один забег.','bestrun',25,120),
+ Q('rows500','run','🗺️','Путешественник','Пройди 4000 дорожек за всё время.','rows',4000,{skin:'turtle'}),
+ Q('runs3','run','🔁','Не сдавайся','Заверши 8 забегов.','runs',8,60),
+ Q('runs10','run','🎮','Постоянный игрок','Заверши 25 забегов.','runs',25,140),
+ Q('runs30','run','🎖️','Ветеран','Заверши 75 забегов.','runs',75,300),
+ Q('coins10','coin',CS,'Сборщик монет','Собери 30 монет.','coins',30,50),
+ Q('coins50','coin','🌧️','Монетный дождь','Собери 150 монет.','coins',150,130),
+ Q('coins150','coin','🏦','Золотая копилка','Собери 450 монет.','coins',450,250),
+ Q('coins300','coin','🐝','Трудолюбивая пчёлка','Собери 2500 монет.','coins',2500,{skin:'bee'}),
+ Q('run25','coin','🤑','Жадина','Собери 60 монет за один забег.','bestrun',60,170),
  Q('combo10','coin','🔥','Не остановить','Набери комбо 10.','maxcombo',10,{paint:'gold:c'}),
- Q('jumps100','trick','🦘','Прыгун','Соверши 100 прыжков.','jumps',100,80),
- Q('jumps500','trick','🚀','Король прыжков','Соверши 500 прыжков.','jumps',500,200),
- Q('super30','trick','🛫','Высокий полёт','Сделай 30 суперпрыжков.','supers',30,100),
- Q('near5','trick','😅','Фух!','5 раз уйди прямо из-под колёс.','near',5,70),
- Q('near25','trick','🥷','Ниже травы','50 раз уйди прямо из-под колёс.','near',50,{skin:'ninja'}),
- Q('logs30','trick','🪵','Сплавщик','Запрыгни на 30 брёвен.','logs',30,90),
- Q('logs200','trick','🦈','Гроза рек','Запрыгни на 400 брёвен.','logs',400,{skin:'shark'}),
- Q('skills5','trick','✨','Мастер способностей','Примени способность 5 раз.','skills',5,40),
- Q('skills25','trick','🔮','Повелитель сил','Примени способность 25 раз.','skills',25,130),
- Q('abil8','trick','🧪','Экспериментатор','Примени способности 8 разных лягушек.','abil',8,200),
- Q('lasers5','boom','🔦','Лазерная указка','Выстрели лазером 5 раз.','lasers',5,55),
- Q('lasers25','boom','⚡','Лазерный мастер','Выстрели лазером 25 раз.','lasers',25,150),
- Q('destroy10','boom','🧹','Уборщик дороги','Уничтожь 10 машин или поездов.','destroyed',10,100),
- Q('destroy30','boom','🐉','Огнедышащий','Уничтожь 60 машин или поездов.','destroyed',60,{skin:'dragon'}),
- Q('destroy80','boom','🤖','Металлолом','Уничтожь 160 машин или поездов.','destroyed',160,{skin:'robot'}),
- Q('trains3','boom','🚂','Охотник на поезда','Разбей 3 поезда лазером.','trains',3,140),
- Q('drown5','fun','🫧','Лягушка, которая не плавает','Утони 5 раз. Да, серьёзно.','drown',5,60),
- Q('crash10','fun','🥞','Лягушачий блинчик','10 раз попади под машину.','crash',10,70),
- Q('train3','fun','🎫','Безбилетник','3 раза «поймай» поезд.','trainhit',3,80),
- Q('back50','fun','🙃','Задний ход','Сделай 50 прыжков назад.','backsteps',50,{paint:'classic:c'}),
- Q('zen','fun','🧘','Дзен','Простой на месте 20 секунд за забег.','zen',20,60),
- Q('pure30','fun','💪','Без магии','Набери 30 без способностей.','purist',30,150),
- Q('paci40','fun','🕊️','Пацифист','Набери 40 без лазера.','pacifist',40,150),
- Q('revive3','fun','❤️','Девять жизней','3 раза продолжи забег.','revive',3,100),
- Q('bonus15','trick','🎁','Всё подберу','Собери 15 бонусов на дороге.','bonuses',15,100),
- Q('block5','fun','🛡️','Не сегодня','Щит спасает тебя 5 раз.','blocks',5,90),
- Q('slide20','fun','⛸️','Фигурист','Поскользнись на льду 20 раз.','slides',20,{paint:'ice:c'}),
- Q('skins5','coll','🐸','Семейка','Открой 5 скинов.','skins',5,80),
- Q('skins12','coll','🏘️','Целое болото','Открой 12 скинов.','skins',12,200),
- Q('paint1','coll','🖌️','Первый мазок','Получи 1 перекрас.','paints',1,30),
- Q('paint8','coll','🌈','Модник','Получи 8 перекрасов.','paints',8,150),
- Q('acc1','coll','🎩','Модная лягушка','Купи 1 аксессуар.','accs',1,40),
- Q('acc5','coll','👑','Королевский гардероб','Купи 5 аксессуаров.','accs',5,220),
- Q('quest30','coll','🌌','Покоритель квестов','Забери награды за 36 квестов.','claimed',36,{skin:'galaxy'})
+ Q('jumps100','trick','🦘','Прыгун','Соверши 300 прыжков.','jumps',300,110),
+ Q('jumps500','trick','🚀','Король прыжков','Соверши 1500 прыжков.','jumps',1500,280),
+ Q('super30','trick','🛫','Высокий полёт','Сделай 80 суперпрыжков.','supers',80,140),
+ Q('near5','trick','😅','Фух!','15 раз уйди прямо из-под колёс.','near',15,100),
+ Q('near25','trick','🥷','Ниже травы','200 раз уйди прямо из-под колёс.','near',200,{skin:'ninja'}),
+ Q('logs30','trick','🪵','Сплавщик','Запрыгни на 90 брёвен.','logs',90,130),
+ Q('logs200','trick','🦈','Гроза рек','Запрыгни на 1500 брёвен.','logs',1500,{skin:'shark'}),
+ Q('skills5','trick','✨','Мастер способностей','Примени способность 15 раз.','skills',15,55),
+ Q('skills25','trick','🔮','Повелитель сил','Примени способность 70 раз.','skills',70,180),
+ Q('abil8','trick','🧪','Экспериментатор','Примени способности 16 разных лягушек.','abil',16,280),
+ Q('lasers5','boom','🔦','Лазерная указка','Выстрели лазером 15 раз.','lasers',15,80),
+ Q('lasers25','boom','⚡','Лазерный мастер','Выстрели лазером 70 раз.','lasers',70,210),
+ Q('destroy10','boom','🧹','Уборщик дороги','Уничтожь 30 машин или поездов.','destroyed',30,140),
+ Q('destroy30','boom','🐉','Огнедышащий','Уничтожь 200 машин или поездов.','destroyed',200,{skin:'dragon'}),
+ Q('destroy80','boom','🤖','Металлолом','Уничтожь 600 машин или поездов.','destroyed',600,{skin:'robot'}),
+ Q('trains3','boom','🚂','Охотник на поезда','Разбей 9 поездов лазером.','trains',9,200),
+ Q('drown5','fun','🫧','Лягушка, которая не плавает','Утони 12 раз. Да, серьёзно.','drown',12,80),
+ Q('crash10','fun','🥞','Лягушачий блинчик','25 раз попади под машину.','crash',25,100),
+ Q('train3','fun','🎫','Безбилетник','8 раз «поймай» поезд.','trainhit',8,110),
+ Q('back50','fun','🙃','Задний ход','Сделай 150 прыжков назад.','backsteps',150,{paint:'classic:c'}),
+ Q('zen','fun','🧘','Дзен','Простой на месте 45 секунд за забег.','zen',45,80),
+ Q('pure30','fun','💪','Без магии','Набери 75 без способностей.','purist',75,210),
+ Q('paci40','fun','🕊️','Пацифист','Набери 100 без лазера.','pacifist',100,210),
+ Q('revive3','fun','❤️','Девять жизней','8 раз продолжи забег.','revive',8,140),
+ Q('bonus15','trick','🎁','Всё подберу','Собери 45 бонусов на дороге.','bonuses',45,140),
+ Q('block5','fun','🛡️','Не сегодня','Щит спасает тебя 15 раз.','blocks',15,130),
+ Q('slide20','fun','⛸️','Фигурист','Поскользнись на льду 50 раз.','slides',50,{paint:'ice:c'}),
+ Q('skins5','coll','🐸','Семейка','Открой 10 скинов.','skins',10,110),
+ Q('skins12','coll','🏘️','Целое болото','Открой 20 скинов.','skins',20,280),
+ Q('paint1','coll','🖌️','Первый мазок','Получи 3 перекраса.','paints',3,45),
+ Q('paint8','coll','🌈','Модник','Получи 20 перекрасов.','paints',20,210),
+ Q('acc1','coll','🎩','Модная лягушка','Купи 3 аксессуара.','accs',3,55),
+ Q('acc5','coll','👑','Королевский гардероб','Купи 10 аксессуаров.','accs',10,300),
+ Q('quest30','coll','🌌','Покоритель квестов','Забери награды за 48 квестов.','claimed',48,{skin:'galaxy'})
 ];
 let qstats=JSON.parse(localStorage.getItem('f3_qstats')||'{}'),qclaimed=JSON.parse(localStorage.getItem('f3_qclaimed')||'[]'),qcat='all',saveT=0;
 QUESTS.forEach(q=>{if(!['skins','paints','claimed','abil','accs'].includes(q.stat)&&typeof qstats[q.stat]!=='number')qstats[q.stat]=0;});
@@ -657,7 +660,7 @@ addEventListener('pagehide',flushQuests);
 function questProgress(q){return Math.min(q.goal,Math.floor(statValue(q.stat)));}
 const isDone=q=>questProgress(q)>=q.goal,isReady=q=>isDone(q)&&!qclaimed.includes(q.id);
 function questToast(q){const t=document.getElementById('qtoast');t.innerHTML=q.icon+' Квест выполнен: '+q.name;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600);}
-function trackQuest(stat,fn){if(testerMode)return;const open=QUESTS.filter(q=>q.stat===stat&&!isDone(q));fn();open.filter(isDone).forEach(questToast);saveQuests();}
+function trackQuest(stat,fn){if(testerMode)return;const open=QUESTS.filter(q=>q.stat===stat&&!isDone(q)&&!qclaimed.includes(q.id));fn();open.filter(isDone).forEach(questToast);saveQuests();}
 function questAdd(stat,n=1){trackQuest(stat,()=>qstats[stat]=(qstats[stat]||0)+n);}
 function questMax(stat,v){if(v>(qstats[stat]||0))trackQuest(stat,()=>qstats[stat]=v);}
 function rewardText(r){if(typeof r==='number')return CS+' '+r;if(r.skin)return'🐸 Скин «'+SKINS.find(s=>s.id===r.skin).name+'»';const a=r.paint.split(':');return'🎨 Перекрас «'+findPaint(a[0],a[1]).name+'» для «'+SKINS.find(x=>x.id===a[0]).name+'»';}
@@ -686,7 +689,7 @@ function renderQuests(){
   const rank=q=>isReady(q)?0:qclaimed.includes(q.id)?2:1;
   QUESTS.filter(q=>qcat==='all'||q.cat===qcat).sort((a,b)=>rank(a)-rank(b)||questProgress(b)/b.goal-questProgress(a)/a.goal).forEach(q=>{
     const got=qclaimed.includes(q.id),rd=isReady(q),card=document.createElement('div');card.className='qcard'+(rd?' ready':got?' got':'')+(typeof q.reward==='object'?' special':'');
-    card.innerHTML='<div class="qic">'+(got?'✅':q.icon)+'</div><div class="qbody"><b>'+q.name+'</b><small>'+q.desc+'</small><div class="qbar"><s style="width:'+questProgress(q)/q.goal*100+'%"></s></div><div class="qfoot"><span>'+questProgress(q)+' / '+q.goal+'</span><em>'+rewardText(q.reward)+'</em></div></div>';
+    card.innerHTML='<div class="qic">'+(got?'✅':q.icon)+'</div><div class="qbody"><b>'+q.name+'</b><small>'+q.desc+'</small><div class="qbar"><s style="width:'+(got?100:questProgress(q)/q.goal*100)+'%"></s></div><div class="qfoot"><span>'+(got?q.goal:questProgress(q))+' / '+q.goal+'</span><em>'+rewardText(q.reward)+'</em></div></div>';
     if(rd&&!testerMode){const b=document.createElement('button');b.className='btn1';b.textContent='Забрать';b.onclick=()=>{if(claimQuest(q)){flushQuests();updStats();pSnd('cn');renderQuests();}};card.appendChild(b);}
     el.appendChild(card);
   });
@@ -697,26 +700,26 @@ function renderQuests(){
 /* ===== обновление 36: квесты по локациям. localStorage 'f3_locq' = {p:{id:прогресс},c:[забранные id]} ===== */
 const LQ=(id,bi,icon,name,desc,stat,goal,reward,run)=>({id,bi,icon,name,desc,stat,goal,reward,run:!!run});
 const LOCQ=[
- LQ('l0a',0,'🪵','Бревновоз','Запрыгни на 25 брёвен на Лугу.','logs',25,80),
- LQ('l0b',0,'🌿','Луговой марафон','Пройди 20 дорожек на Лугу за один забег.','rows',20,120,1),
- LQ('l1a',1,'🏜️','Из-под колёс','12 раз уйди из-под транспорта в Пустыне.','near',12,130),
- LQ('l1b',1,'🌵','Караван','Собери 12 монет в Пустыне за один забег.','coins',12,110,1),
- LQ('l2a',2,'❄️','Снежный кладоискатель','Собери 30 монет в Тихих снегах.','coins',30,100),
- LQ('l2b',2,'🧊','Без остановки','Пройди 14 прыжков подряд без остановки в снегах.','streak',14,150,1),
- LQ('l3a',3,'🌋','По плотам над лавой','Запрыгни на 30 плотов в Вулкане.','logs',30,140),
- LQ('l3b',3,'🔥','Огненный марафон','Пройди 18 дорожек в Вулкане за один забег.','rows',18,160,1),
- LQ('l4a',4,'🌃','Неоновый дрифт','15 раз уйди из-под транспорта в Неон-сити.','near',15,150),
- LQ('l4b',4,'💠','Неоновая жила','Собери 40 монет в Неон-сити.','coins',40,120),
- LQ('l5a',5,'🔦','Космический стрелок','Выстрели лазером 15 раз в Космосе.','lasers',15,130),
- LQ('l5b',5,'☄️','Чистка орбиты','Уничтожь 25 объектов транспорта в Космосе.','destroyed',25,180),
- LQ('l6a',6,'🌴','Лианы и плоты','Запрыгни на 40 плотов в Джунглях.','logs',40,120),
- LQ('l6b',6,'🦘','Прыжок через чащу','Сделай 10 суперпрыжков в Джунглях.','supers',10,130),
- LQ('l7a',7,'🎃','Ночной сборщик','Подбери 6 бонусов на Кладбище.','bonuses',6,130),
- LQ('l7b',7,'👻','Ночная прогулка','Пройди 18 дорожек на Кладбище за один забег.','rows',18,170,1),
- LQ('l8a',8,'🍭','Сладкоежка','Собери 15 монет в Сладостях за один забег.','coins',15,130,1),
- LQ('l8b',8,'🍬','Карамельный скакун','Сделай 8 суперпрыжков в Сладостях.','supers',8,140),
- LQ('l9a',9,'✈️','Под крылом','Пережить 10 пролётов самолёта мимо тебя на ВПП в Аэропорту.','plane',10,200),
- LQ('l9b',9,'🛫','Взлётная полоса','Пройди 15 дорожек в Аэропорту за один забег.','rows',15,180,1)
+ LQ('l0a',0,'🪵','Бревновоз','Запрыгни на 60 брёвен на Лугу.','logs',60,110),
+ LQ('l0b',0,'🌿','Луговой марафон','Пройди 60 дорожек на Лугу (за все забеги).','rows',60,170),
+ LQ('l1a',1,'🏜️','Из-под колёс','30 раз уйди из-под транспорта в Пустыне.','near',30,180),
+ LQ('l1b',1,'🌵','Караван','Собери 30 монет в Пустыне (за все забеги).','coins',30,150),
+ LQ('l2a',2,'❄️','Снежный кладоискатель','Собери 75 монет в Тихих снегах.','coins',75,140),
+ LQ('l2b',2,'🧊','Без остановки','Сделай 28 прыжков подряд без остановки в снегах.','streak',28,210,1),
+ LQ('l3a',3,'🌋','По плотам над лавой','Запрыгни на 75 плотов в Вулкане.','logs',75,200),
+ LQ('l3b',3,'🔥','Огненный марафон','Пройди 50 дорожек в Вулкане (за все забеги).','rows',50,220),
+ LQ('l4a',4,'🌃','Неоновый дрифт','40 раз уйди из-под транспорта в Неон-сити.','near',40,210),
+ LQ('l4b',4,'💠','Неоновая жила','Собери 100 монет в Неон-сити.','coins',100,170),
+ LQ('l5a',5,'🔦','Космический стрелок','Выстрели лазером 40 раз в Космосе.','lasers',40,180),
+ LQ('l5b',5,'☄️','Чистка орбиты','Уничтожь 60 объектов транспорта в Космосе.','destroyed',60,250),
+ LQ('l6a',6,'🌴','Лианы и плоты','Запрыгни на 90 плотов в Джунглях.','logs',90,170),
+ LQ('l6b',6,'🦘','Прыжок через чащу','Сделай 25 суперпрыжков в Джунглях.','supers',25,180),
+ LQ('l7a',7,'🎃','Ночной сборщик','Подбери 15 бонусов на Кладбище.','bonuses',15,180),
+ LQ('l7b',7,'👻','Ночная прогулка','Пройди 50 дорожек на Кладбище (за все забеги).','rows',50,240),
+ LQ('l8a',8,'🍭','Сладкоежка','Собери 40 монет в Сладостях (за все забеги).','coins',40,180),
+ LQ('l8b',8,'🍬','Карамельный скакун','Сделай 20 суперпрыжков в Сладостях.','supers',20,200),
+ LQ('l9a',9,'✈️','Под крылом','Переживи 25 пролётов самолёта мимо тебя на ВПП в Аэропорту.','plane',25,280),
+ LQ('l9b',9,'🛫','Взлётная полоса','Пройди 45 дорожек в Аэропорту (за все забеги).','rows',45,250)
 ];
 let locq;try{locq=JSON.parse(localStorage.getItem('f3_locq')||'{}')||{};}catch(e){locq={};}
 if(!locq.p||typeof locq.p!=='object')locq.p={};if(!Array.isArray(locq.c))locq.c=[];
@@ -770,7 +773,7 @@ function renderLocQuests(){
     qs.forEach(q=>{
       const got=locClaimed(q),rd=locReady(q),card=document.createElement('div');
       card.className='qcard'+(rd?' ready':got?' got':'')+(locked&&!got?' lock':'');
-      card.innerHTML='<div class="qic">'+(got?'✅':q.icon)+'</div><div class="qbody"><b>'+q.name+'</b><small>'+q.desc+'</small><div class="qbar"><s style="width:'+locProg(q)/q.goal*100+'%"></s></div><div class="qfoot"><span>'+locProg(q)+' / '+q.goal+'</span><em>'+CS+' '+q.reward+'</em></div></div>';
+      card.innerHTML='<div class="qic">'+(got?'✅':q.icon)+'</div><div class="qbody"><b>'+q.name+'</b><small>'+q.desc+'</small><div class="qbar"><s style="width:'+(got?100:locProg(q)/q.goal*100)+'%"></s></div><div class="qfoot"><span>'+(got?q.goal:locProg(q))+' / '+q.goal+'</span><em>'+CS+' '+q.reward+'</em></div></div>';
       if(rd&&!testerMode){const bt=document.createElement('button');bt.className='btn1';bt.textContent='Забрать';bt.onclick=()=>{if(locClaim(q)){flushLoc();updStats();pSnd('cn');renderQuests();}};card.appendChild(bt);}
       el.appendChild(card);
     });
@@ -794,7 +797,7 @@ function safeRespawn(){
   let row=fs.row;while(row>0&&lanes.get(row)&&lanes.get(row).type!=='grass')row--;
   genLane(row);const ln=lanes.get(row);let col=Math.max(-6,Math.min(6,Math.round(fs.x/2)));
   if(ln&&ln.trees.has(col)){for(let d=1;d<13;d++){const c=[col-d,col+d].find(v=>v>=-6&&v<=6&&!ln.trees.has(v));if(c!==undefined){col=c;break;}}}
-  fs.jmp=0;fs.hi=0;fs.jp=0;fs.wr=0;fs.sticky=0;queuedMove=null;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1,1,1);frog.visible=true;
+  fs.jmp=0;fs.hi=0;fs.jp=0;fs.wr=0;fs.sticky=0;fs.sq=0;queuedMove=null;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1,1,1);frog.visible=true;
   placeAtSafeZone({row,col});invulnUntil=clk.elapsedTime+2.5;
 }
 function buyRevive(){
@@ -805,7 +808,13 @@ function buyRevive(){
 }
 function pauseGame(){if(inMenu||over||shOp)return;paused=1;document.getElementById('pause').style.display='block';}
 function resumeGame(){paused=0;document.getElementById('pause').style.display='none';clk.getDelta();}
-function updStats(){['cn','mcn'].forEach(i=>document.getElementById(i).innerText=testerMode?'∞':coins);['hsc','mhsc'].forEach(i=>document.getElementById(i).innerText=hsc);document.getElementById('skcnt').innerText=unl.length+'/'+SKINS.length;document.getElementById('pcnt').textContent=SKINS.reduce((n,s)=>n+paintList(s.id).filter(p=>p.id!=='orig'&&(freePaints.includes(s.id+':'+p.id)||ownedPaints.includes(s.id+':'+p.id))).length,0)+'/'+SKINS.reduce((n,s)=>n+paintList(s.id).length-1,0);document.getElementById('acnt').textContent=ownedAcc.length+'/'+ACCS.length;}
+const BIOME_COST=[0,15,30,60,100,150,200,260,330,410];
+function updBadges(){
+  const q=!testerMode&&(QUESTS.some(isReady)||LOCQ.some(locReady));
+  const shop=!testerMode&&(SKINS.some(k=>!k.secret&&!skinOwned(k.id)&&coins>=k.price)||(qstats.biome<BIOMES.length&&coins>=BIOME_COST[qstats.biome]));
+  document.getElementById('btn-quests').classList.toggle('hasnew',q);document.getElementById('btn-shop').classList.toggle('hasnew',shop);
+}
+function updStats(){updBadges();['cn','mcn'].forEach(i=>document.getElementById(i).innerText=testerMode?'∞':coins);['hsc','mhsc'].forEach(i=>document.getElementById(i).innerText=hsc);document.getElementById('skcnt').innerText=unl.length+'/'+SKINS.length;document.getElementById('pcnt').textContent=SKINS.reduce((n,s)=>n+paintList(s.id).filter(p=>p.id!=='orig'&&(freePaints.includes(s.id+':'+p.id)||ownedPaints.includes(s.id+':'+p.id))).length,0)+'/'+SKINS.reduce((n,s)=>n+paintList(s.id).length-1,0);document.getElementById('acnt').textContent=ownedAcc.length+'/'+ACCS.length;}
 updStats();
 
 const scene=new THREE.Scene(),sky=[new THREE.Color(0x87CEEB),new THREE.Color(0xff7e5f),new THREE.Color(0x0f172a),new THREE.Color(0x475569),new THREE.Color(0xcbd5e1)];
@@ -1650,6 +1659,26 @@ const cMat=new THREE.MeshStandardMaterial({color:0xfacc15,metalness:.7,roughness
 function showFloat(txt,x,y,z,color=0xffffff){const c=document.createElement('canvas');c.width=256;c.height=80;const q=c.getContext('2d');q.font='bold 42px system-ui';q.textAlign='center';q.lineWidth=7;q.strokeStyle='rgba(15,23,42,.9)';q.strokeText(txt,128,52,244);q.fillStyle='#'+color.toString(16).padStart(6,'0');q.fillText(txt,128,52,244);const tex=new THREE.CanvasTexture(c),mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}),sp=new THREE.Sprite(mat);sp.position.set(x,y,z);sp.scale.set(2.8,.88,1);scene.add(sp);floating.push({sp,life:1});}
 const partGeo=new THREE.BoxGeometry(.22,.22,.22),partMats=new Map();
 function partMat(col){if(!partMats.has(col))partMats.set(col,new THREE.MeshStandardMaterial({color:col}));return partMats.get(col);}
+/* следы лапок (пул из 16 мешей, общая геометрия) и пыль в цвет земли биома */
+const pawPool=[];let pawNext=0,pawGeo=null;
+function pawShape(){const shapes=[],dot=(x,y,r)=>{const p=new THREE.Shape();p.absarc(x,y,r,0,Math.PI*2);shapes.push(p);};dot(0,0,.085);dot(-.095,.1,.036);dot(0,.135,.04);dot(.095,.1,.036);const g=new THREE.ShapeGeometry(shapes,8);g.rotateX(-Math.PI/2);return g;}
+function landDecal(l){
+  if(!pawGeo)pawGeo=pawShape();
+  const bi=biomeIndex(l.row),ground=new THREE.Color(BIOMES[bi].g[Math.abs(l.row)%2]),lum=ground.r*.3+ground.g*.59+ground.b*.11;
+  const ink=lum<.3?ground.clone().lerp(new THREE.Color(0xffffff),.35):ground.clone().multiplyScalar(.5);
+  const a=frog.rotation.y=fs.rot,cs=Math.cos(a),sn_=Math.sin(a);
+  for(const side of [-1,1]){
+    let p=pawPool[pawNext];
+    if(!p){p=pawPool[pawNext]={m:new THREE.Mesh(pawGeo,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false})),t:0};}
+    pawNext=(pawNext+1)%16;
+    const lx=side*.42,lz=.22;
+    p.m.position.set(frog.position.x+lx*cs+lz*sn_,.035,frog.position.z-l.lg.position.z-lx*sn_+lz*cs);
+    p.m.rotation.y=a-side*.3;p.m.material.color.copy(ink);p.m.material.opacity=.6;p.m.visible=true;p.t=2.5;l.lg.add(p.m);
+  }
+  const dust=cSk==='king'?0xfacc15:ground.lerp(new THREE.Color(0xffffff),.25).getHex(),n=3+Math.floor(Math.random()*2);
+  for(let i=0;i<n;i++){const u=new THREE.Mesh(partGeo,partMat(dust)),an=Math.random()*Math.PI*2;u.position.set(frog.position.x+Math.cos(an)*.4,.08,frog.position.z+Math.sin(an)*.4);u.scale.setScalar(.45);scene.add(u);parts.push({m:u,vx:Math.cos(an)*1.3,vy:1+Math.random(),vz:Math.sin(an)*1.3,g:6,l:1,d:2.4,s:.45});}
+}
+function updPaws(dt){for(const p of pawPool){if(p.t<=0)continue;p.t-=dt;p.m.material.opacity=.6*Math.max(0,Math.min(1,p.t/1.6));if(p.t<=0)p.m.visible=false;}}
 function freeLane(l){for(const c of l.lg.children)if(c.userData&&c.userData.decor)disposeFrog(c);if(l.warn)l.warn.material.dispose();}
 function spPart(x,y,z,col,cnt=14){const g=partGeo,m=partMat(col);for(let i=0;i<cnt;i++){const u=new THREE.Mesh(g,m);u.position.set(x,y,z);scene.add(u);parts.push({m:u,vx:(Math.random()-.5)*7,vy:Math.random()*6+2,vz:(Math.random()-.5)*7,l:1});}}
 
@@ -3435,7 +3464,8 @@ const TRACKS=[
  {bpm:90,root:293.7,wave:'sine',mel:[0,null,7,11,14,null,11,7,2,null,9,12,16,null,12,9],bass:[0,2,9,7]},
  {bpm:108,root:220,wave:'triangle',mel:[0,3,5,null,7,5,3,0,10,null,7,5,3,5,0,null],bass:[0,0,3,5]},
  {bpm:76,root:207.7,wave:'sine',mel:[12,null,15,14,12,null,8,null,11,null,12,7,8,null,7,null],bass:[0,0,5,7]},
- {bpm:132,root:349.2,wave:'triangle',mel:[0,4,7,12,7,4,9,null,5,9,12,17,16,12,7,null],bass:[0,5,7,0]}
+ {bpm:132,root:349.2,wave:'triangle',mel:[0,4,7,12,7,4,9,null,5,9,12,17,16,12,7,null],bass:[0,5,7,0]},
+ {bpm:104,root:293.7,wave:'triangle',mel:[0,null,7,null,12,11,7,null,4,null,9,null,14,12,7,null],bass:[0,5,9,7]}
 ];
 let musicOn=localStorage.getItem('f3_music')!=='0',mStep=0,mNext=0,mGain=null;
 function tone(f,t,len,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.02);}
@@ -3751,8 +3781,9 @@ function genLane0(row){
     for(let i=0;i<n*3;i++){const k=i%n,lw=ws[k];let lx=base+k*sp+jt[k]+Math.floor(i/n)*26;if(lx>39)lx-=78;const lm=mkB(lw-.2,.5,1.6,M(b.log),lx,-.2,0);lm.receiveShadow=true;if(bi===2)lm.add(mkB(lw-.55,.1,1.15,snowM(),0,.28,0));lg.add(lm);lo.obs.push({mesh:lm,w:lw-.2});if(Math.random()<.2)addCoin(lo,lm.position.x,.45,lm);}
   }else{
     lo.spd=(Math.random()*7+8)*lo.dir*df;if(neon)lo.spd=lo.dir*Math.min(12,Math.abs(lo.spd)*.85);
-    lg.add(proto('track',()=>{const g=new THREE.Group();for(let x=-39;x<=39;x+=2.4)g.add(mkB(.34,.12,.72,M(0x8c5a2b),x,.08,0));g.add(mkB(80,.12,.13,mDark,0,.18,-.48),mkB(80,.12,.13,mDark,0,.18,.48));return g;}));
-    lo.warn=mkB(80,.04,1.8,new THREE.MeshBasicMaterial({color:0xff1e42,transparent:true,opacity:0,depthWrite:false}),0,.26,0);lo.warn.visible=false;lg.add(lo.warn);
+    if(bi===9)lg.add(proto('runway',()=>{const g=new THREE.Group(),w=M(0xfff7d6,{emissive:0xfff7d6,emissiveIntensity:.9}),am=M(0xffb020,{emissive:0xff9500,emissiveIntensity:.9});for(let i=0,x=-39;x<=39;x+=2.4,i++)for(const z of [-.9,.9])g.add(mkB(.2,.06,.14,mDark,x,.03,z),mkB(.12,.08,.1,i%3?w:am,x,.09,z));return g;}));
+    else lg.add(proto('track',()=>{const g=new THREE.Group();for(let x=-39;x<=39;x+=2.4)g.add(mkB(.34,.12,.72,M(0x8c5a2b),x,.08,0));g.add(mkB(80,.12,.13,mDark,0,.18,-.48),mkB(80,.12,.13,mDark,0,.18,.48));return g;}));
+    lo.warn=mkB(80,.04,1.8,new THREE.MeshBasicMaterial({color:0xff1e42,transparent:true,opacity:0,depthWrite:false}),0,bi===9?.04:.26,0);lo.warn.visible=false;lg.add(lo.warn);
     for(let i=0;i<2;i++){const mesh=proto('train'+bi,()=>mkTrain(bi).mesh);mesh.position.set(-18+i*(neon?27:38),.05,0);mesh.rotation.y=lo.spd<0?Math.PI:0;lg.add(mesh);lo.obs.push({mesh,w:11.6,train:1});}
   }
   if(tp==='grass')addHazard(lo,bi);if(bi===2&&tp==='grass'&&row>1)placeStar(lo);addBonus(lo);
@@ -3942,7 +3973,7 @@ function shopAction(){
 /* ---------- локации ---------- */
 function openPlaces(){document.getElementById('menu').style.display='none';document.getElementById('places').style.display='block';renderPlaces();}
 function closePlaces(){document.getElementById('places').style.display='none';if(inMenu)document.getElementById('menu').style.display='flex';}
-const BIOME_COST=[0,15,30,60,100,150,200,260,330,410];
+
 function renderPlaces(){
   const el=document.getElementById('plist');el.innerHTML='';
   BIOMES.forEach((b,i)=>{
@@ -3988,6 +4019,7 @@ function animate(){
   requestAnimationFrame(animate);const dt=Math.min(clk.getDelta(),.1);meterFps();if(shOp){drawPreview(performance.now()/1000);return;}if(paused){renderer.render(scene,camera);return;}updW(dt);animFrog(frog,clk.elapsedTime);
   for(let i=floating.length-1;i>=0;i--){const f=floating[i];f.life-=dt;f.sp.position.y+=dt*.9;f.sp.material.opacity=Math.max(0,f.life);if(f.life<=0){scene.remove(f.sp);f.sp.material.map.dispose();f.sp.material.dispose();floating.splice(i,1);}}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy-=(p.g===undefined?18:p.g)*dt;if(p.rs)p.m.rotation.y+=p.rs*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.l-=dt*(p.d||1.8);p.m.scale.setScalar(Math.max(.01,p.l)*(p.s||1));if(p.l<=0){scene.remove(p.m);parts.splice(i,1);}}
+  updPaws(dt);
   if(inMenu){
     const t=clk.elapsedTime;const mr=12.5*zoom();camera.position.set(Math.sin(t*.35)*mr,3.5*zoom(),Math.cos(t*.35)*mr);scene.fog.density=.016/zoom();camera.lookAt(0,1.3,0);
     const hop=Math.max(0,Math.sin(t*2.4));fb.position.y=hop*hop*.9;fb.scale.set(1-hop*.15,1+hop*.22,1-hop*.15);frog.rotation.y=Math.sin(t*.7)*.6;
@@ -4008,9 +4040,9 @@ function animate(){
     if(fs.jmp){
       fs.jp+=dt/fs.jd;const t=Math.min(fs.jp,1);fs.x=THREE.MathUtils.lerp(fs.sx,fs.tx,t);if(fs.wr&&Math.abs(fs.x)>=13){const sg=fs.wr;fs.wr=0;edgeFlash(fs.x,fs.x-26*sg);fs.sx-=26*sg;fs.tx-=26*sg;fs.x-=26*sg;}frog.position.x=fs.x;frog.position.z=THREE.MathUtils.lerp(fs.sz,fs.tz,t);
       fb.position.y=Math.sin(t*Math.PI)*(fs.hi?3.8:1.35);if(fs.hi)fb.rotation.x=-t*Math.PI*2;
-      const st=Math.sin(t*Math.PI)*.28;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.7,2.7,2.7);else fb.scale.set(1-st*.5,1+st,1-st*.5);
-      if(t>=1){fs.jmp=0;fs.hi=0;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1.2,.75,1.2);const cl=lanes.get(fs.row);if(cl&&cl.type==='grass')spPart(frog.position.x,.1,frog.position.z,cSk==='king'?0xfacc15:wMd===4?0xffffff:0xbadc58,8);splashOnLog();caramelStick();queuedMove=null;iceSlide();/* проверка воды/брёвен идёт ниже в этом же кадре, до любого нового прыжка */}
-    }else{fs.idle+=dt*5;const br=Math.sin(fs.idle)*.04;fb.position.y=cSk==='ghost'?.2+Math.sin(fs.idle)*.12:0;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.15,2.15,2.15);else if(cSk!=='robot'||abilityTime<=0)fb.scale.set(THREE.MathUtils.lerp(fb.scale.x,1+br,12*dt),THREE.MathUtils.lerp(fb.scale.y,1-br,12*dt),THREE.MathUtils.lerp(fb.scale.z,1+br,12*dt));}
+      fs.sq=0;const st=Math.sin(t*Math.PI)*.28;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.7,2.7,2.7);else fb.scale.set(1-st*.5,1+st,1-st*.5);
+      if(t>=1){fs.jmp=0;fs.hi=0;fb.position.y=0;fb.rotation.x=0;fs.sq=1e-4;const cl=lanes.get(fs.row);if(cl&&cl.type==='grass')landDecal(cl);splashOnLog();caramelStick();queuedMove=null;iceSlide();/* проверка воды/брёвен идёт ниже в этом же кадре, до любого нового прыжка */}
+    }else{fs.idle+=dt*5;const br=Math.sin(fs.idle)*.04;fb.position.y=cSk==='ghost'?.2+Math.sin(fs.idle)*.12:0;if(cSk==='robot'&&abilityTime>0)fb.scale.set(2.15,2.15,2.15);else if(fs.sq){fs.sq+=dt;const u=fs.sq/.28;if(u>=1){fs.sq=0;fb.scale.set(1,1,1);}else{const k=u<.25?Math.sin(u/.25*Math.PI/2):Math.cos((u-.25)/.75*Math.PI*1.5)*(1-(u-.25)/.75);fb.scale.set(1+.18*k,1-.24*k,1+.18*k);}}else if(cSk!=='robot'||abilityTime<=0)fb.scale.set(THREE.MathUtils.lerp(fb.scale.x,1+br,12*dt),THREE.MathUtils.lerp(fb.scale.y,1-br,12*dt),THREE.MathUtils.lerp(fb.scale.z,1+br,12*dt));}
   }
   if(galaxyHole){const h=galaxyHole;for(const c of items){if(c.col)continue;const wp=c.m.getWorldPosition(new THREE.Vector3()),dx=h.x-wp.x,dz=h.z-wp.z,dist=Math.hypot(dx,dz);if(dist<h.radius&&Math.abs(c.row-fs.row)<=4){c.galaxySucked=1;const pull=Math.min(1,dt*(3.8+6/(dist+.45)));wp.x+=dx*pull;wp.z+=dz*pull;c.m.parent.worldToLocal(wp);c.m.position.copy(wp);if(dist<.82){c.col=1;c.lg.remove(c.m);if(!testerMode){coins++;questAdd('coins',1);localStorage.setItem('f3_cn',coins);}updStats();spPart(h.x,.8,h.z,0xfacc15,12);showFloat('+1 ●',h.x,1.25,h.z,0xfacc15);}}}}
   updHazards(dt);updLaser(dt);updBonuses(dt);updFalling(dt);animateBiomes(clk.elapsedTime);apPlaneShake();updStars(clk.elapsedTime);updStarStand(dt);updDetermination(dt);
