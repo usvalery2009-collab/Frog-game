@@ -262,16 +262,31 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 <style>#btn-shop,#btn-quests{position:relative}
 .nbadge{display:none;position:absolute;top:-5px;right:-3px;width:18px;height:18px;border-radius:50%;background:#ef4444;border:2px solid #fff;color:#fff;font:900 12px/14px system-ui;text-align:center;box-shadow:0 0 10px #ef4444;pointer-events:none}
 .hasnew .nbadge{display:block}
-</style><style>#qtoast{white-space:normal;width:max-content;text-align:center;line-height:1.35;border-radius:18px}</style><style>#wbadge{white-space:nowrap;border:1px solid transparent}#wbadge.flash{animation:secflash 1.6s ease-out}@keyframes secflash{0%,35%{background:rgba(250,204,21,.92);color:#111827;border-color:#fff;box-shadow:0 0 18px #facc15}}</style></head><body>
+</style><style>#qtoast{white-space:normal;width:max-content;text-align:center;line-height:1.35;border-radius:18px}</style><style>#wbadge{white-space:nowrap;border:1px solid transparent}#wbadge.flash{animation:secflash 1.6s ease-out}@keyframes secflash{0%,35%{background:rgba(250,204,21,.92);color:#111827;border-color:#fff;box-shadow:0 0 18px #facc15}}</style><style id="modes-v39">
+#modes{grid-column:1/-1;display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(2,6,23,.55);border:1px solid rgba(255,255,255,.14)}
+#modes button{flex:1;min-width:0;min-height:36px;padding:6px 4px;border:0;border-radius:999px;background:transparent;color:#cbd5e1;font:800 13px/1.15 system-ui;cursor:pointer}
+#modes button.on{background:linear-gradient(180deg,#34d399,#059669);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,.45)}
+@media(max-width:360px){#modes button{font-size:11px}}
+@media(max-height:480px){#modes button{min-height:28px;padding:3px 4px;font-size:12px}}
+#mhud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 48px);left:50%;transform:translateX(-50%);z-index:13;display:none;text-align:center;pointer-events:none;white-space:nowrap}
+#mtimer{display:none;min-width:104px;padding:2px 16px;border-radius:16px;background:rgba(15,23,42,.85);border:2px solid rgba(255,255,255,.3);color:#fff;font:900 34px/1.2 system-ui;font-variant-numeric:tabular-nums}
+#mtimer.low{color:#ff4757;border-color:#ff4757;animation:mpulse 1s ease-in-out infinite}
+#mzone{display:none;padding:5px 14px;border-radius:999px;background:rgba(15,23,42,.85);border:2px solid rgba(248,113,113,.55);color:#fecaca;font:800 13px/1.3 system-ui}
+#mzone.near{background:#dc2626;border-color:#fff;color:#fff;box-shadow:0 0 18px #ef4444;animation:mpulse .6s ease-in-out infinite}
+@keyframes mpulse{50%{transform:scale(1.08)}}
+body.modehud #combo{top:112px}body.modehud #det{top:max(24%,128px)}
+@media(max-width:768px){#mhud{top:calc(env(safe-area-inset-top,0px) + 80px)}#mtimer{font-size:30px}body.modehud #combo{top:146px}}
+@media(orientation:landscape) and (max-height:600px){#mhud{top:calc(env(safe-area-inset-top,0px) + 36px)}#mtimer{font-size:26px}body.modehud #combo{top:88px}body.modehud #det{top:96px}}
+</style></head><body>
 <div id="menu">
   <div class="mtop"><div class="mbadge mb-l">🏆 <b id="mhsc">0</b></div><h1 class="mtitle">🐸 ЛЯГУШАТНИК 3D</h1><div class="mbadge mb-r"><span class="cico"></span><b id="mcn">0</b></div></div>
-  <div class="mbtns"><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" id="btn-shop" onclick="openShop()"><i class="nbadge">!</i><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" id="btn-quests" onclick="openQuests()"><i class="nbadge">!</i><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
+  <div class="mbtns"><div id="modes"><button data-m="classic" onclick="setMode('classic')">🐸 Классика</button><button data-m="zone" onclick="setMode('zone')">🔥 Побег от зоны</button><button data-m="time" onclick="setMode('time')">⏱ На время</button></div><button class="pbtn" id="btn-play" onclick="playFromMenu()">▶ ИГРАТЬ</button><button class="sbtn" id="btn-shop" onclick="openShop()"><i class="nbadge">!</i><span class="mi">🐸</span>Гардероб<small>Скины <span id="skcnt">1/23</span> • 🎨 <span id="pcnt">0/69</span> • 🎩 <span id="acnt">0/10</span></small></button><button class="sbtn" id="btn-quests" onclick="openQuests()"><i class="nbadge">!</i><span class="mi">📜</span>Квесты</button><button class="sbtn" onclick="openPlaces()"><span class="mi">🗺️</span>Локации</button><button class="sbtn" onclick="openSettings()"><span class="mi">⚙️</span>Настройки</button></div>
 </div>
 <div id="ui">
   <div class="grp"><div class="box">🏆 <span id="sc">0</span></div><div class="box" style="color:#94a3b8;font-size:13px">Макс: <span id="hsc">0</span></div><div class="box" style="color:#facc15"><span class="cico"></span><span id="cn">0</span></div></div>
   <div class="grp"><button class="ibtn" onclick="goMenu()">🏠</button><button class="ibtn" onclick="pauseGame()">⏸</button><button class="ibtn" onclick="tCtrl()">🎮</button><button class="ibtn" onclick="openShop()">🐸</button><button class="ibtn" id="sbtn" onclick="tSnd()">🔊</button></div>
 </div>
-<div id="wbadge">☀️ Ясный день</div><div id="tester-badge">🧪 РЕЖИМ ТЕСТИРОВЩИКА • МОНЕТЫ ∞</div><div id="combo">🔥 COMBO x1</div><div id="active-skill"></div><div id="cooldown-toast"></div><div id="det"><div id="det-h">⭐ РЕШИМОСТЬ</div><div id="det-n">10.0с</div><div id="det-b"><i id="det-f"></i></div><div id="det-d"></div></div>
+<div id="mhud"><div id="mtimer">60</div><div id="mzone"></div></div><div id="wbadge">☀️ Ясный день</div><div id="tester-badge">🧪 РЕЖИМ ТЕСТИРОВЩИКА • МОНЕТЫ ∞</div><div id="combo">🔥 COMBO x1</div><div id="active-skill"></div><div id="cooldown-toast"></div><div id="det"><div id="det-h">⭐ РЕШИМОСТЬ</div><div id="det-n">10.0с</div><div id="det-b"><i id="det-f"></i></div><div id="det-d"></div></div>
 <div id="skills">
   <div class="sbar" onclick="useAbility()"><span id="ability-label" style="color:#c084fc">✨ Q Способность</span><div class="bw"><div id="ab-f" style="width:100%;height:100%;background:#c084fc"></div></div></div>
   <div class="sbar" onclick="tryJump(0,2,1)"><span id="hj-label" style="color:#38bdf8">🚀 SPACE Прыжок ГОТОВ</span><div class="bw"><div id="hj-f"></div></div></div>
@@ -283,7 +298,7 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 </div>
 <div id="hint">ПК: WASD / Стрелки | SPACE — супер-прыжок | E — лазер | Q — способность</div>
 <div id="over" class="modal">
-  <h2>Игра окончена!</h2><div id="record">🏆 НОВЫЙ РЕКОРД!</div><div id="dreason" style="color:#cbd5e1;margin-bottom:12px"></div>
+  <h2 id="otitle">Игра окончена!</h2><div id="record">🏆 НОВЫЙ РЕКОРД!</div><div id="dreason" style="color:#cbd5e1;margin-bottom:12px;white-space:pre-line"></div>
   <div style="font-size:18px;margin-bottom:14px">Счёт: <strong id="fsc" style="color:#2ed573">0</strong> | Монеты за забег: <strong id="fcn" style="color:#facc15">0</strong></div>
   <button class="btn1" id="revive" onclick="buyRevive()"></button><button class="btn1" onclick="startGame()">Ещё раз</button><button class="btn2" onclick="openShop()">🐸 Скины</button><button class="btn2" onclick="goMenu()">🏠 Меню</button>
 </div>
@@ -382,7 +397,11 @@ const SKINS=[
 ];
 // Баланс (обн. 16): скины дороже в 2.5 раза
 SKINS.forEach(s=>{if(s.price)s.price=Math.round(s.price*2.5/5)*5;});
-let coins=+localStorage.getItem('f3_cn')||0,unl=JSON.parse(localStorage.getItem('f3_un')||'["classic"]'),cSk=localStorage.getItem('f3_sk')||'classic',hsc=+localStorage.getItem('f3_hs')||0;
+let coins=+localStorage.getItem('f3_cn')||0,unl=JSON.parse(localStorage.getItem('f3_un')||'["classic"]'),cSk=localStorage.getItem('f3_sk')||'classic',hsc=0;
+/* обн. 39: режимы забега; у каждого свой рекорд (классика — прежний ключ f3_hs) */
+const REC_KEY={classic:'f3_hs',zone:'f3_hs_zone',time:'f3_hs_time'};
+let gameMode=localStorage.getItem('f3_mode');if(!Object.prototype.hasOwnProperty.call(REC_KEY,gameMode))gameMode='classic';
+hsc=+localStorage.getItem(REC_KEY[gameMode])||0;
 let testerMode=false,testerUnlocks=new Set(),testerReturnSkin=cSk;
 let determ=null,waterMsgAt=0,pushFxAt=0;const forceGrass=new Set();
 let combo=0,comboTimer=0,camShake=0,floating=[],abilityTime=0,abilityCd=0,abilityUsed=0,crystalCharges=0;let beeFlight=null,kingDecreeUntil=0,magmaZones=[],dragonBreathUntil=0,robotScaleActive=0,toastTimer=0,galaxyHole=null,sharkMarker=null;let wasJumpReady=true,wasLaserReady=true;
@@ -665,7 +684,7 @@ const QUESTS=[
 let qstats=JSON.parse(localStorage.getItem('f3_qstats')||'{}'),qclaimed=JSON.parse(localStorage.getItem('f3_qclaimed')||'[]'),qcat='all',saveT=0;
 QUESTS.forEach(q=>{if(!['skins','paints','claimed','abil','accs'].includes(q.stat)&&typeof qstats[q.stat]!=='number')qstats[q.stat]=0;});
 if(!Array.isArray(qstats.used))qstats.used=[];
-qstats.best=Math.max(qstats.best||0,hsc);qstats.biome=Math.max(qstats.biome||1,1);
+qstats.best=Math.max(qstats.best||0,...Object.values(REC_KEY).map(k=>+localStorage.getItem(k)||0));qstats.biome=Math.max(qstats.biome||1,1);
 freePaints=freePaints.filter(k=>typeof k==='string'&&k.includes(':'));
 QUESTS.forEach(q=>{if(typeof q.reward==='object'&&q.reward.paint&&qclaimed.includes(q.id)&&!freePaints.includes(q.reward.paint))freePaints.push(q.reward.paint);});
 Object.keys(skinPaint).forEach(sid=>{const pid=skinPaint[sid],k=sid+':'+pid;if(pid!=='orig'&&!(findPaint(sid,pid).id===pid&&(freePaints.includes(k)||ownedPaints.includes(k))))delete skinPaint[sid];});savePaints();
@@ -840,19 +859,95 @@ function toggleTesterMode(){
 const REVIVE_COST=40;let skillUsedRun=false,laserUsedRun=false,runPicked=0,zenTime=0,lastLogRow=-1;
 let invulnUntil=0,queuedMove=null,runStartCoins=0,runStartRecord=0,reviveUsed=false,runCounted=false,overTimer=0,shopWasPaused=0;
 function buzz(p){if(sn&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
-function syncScore(){if(fs.row<=score)return;const gain=fs.row-score;score=fs.row;questAdd('rows',gain);questMax('biome',biomeIndex(score)+1);if(!skillUsedRun)questMax('purist',score);if(!laserUsedRun)questMax('pacifist',score);document.getElementById('sc').innerText=score;if(!testerMode){questMax('best',score);if(score>hsc){hsc=score;updStats();localStorage.setItem('f3_hs',hsc);}}}
+function syncScore(){if(fs.row<=score)return;const gain=fs.row-score;score=fs.row;questAdd('rows',gain);questMax('biome',biomeIndex(score)+1);if(!skillUsedRun)questMax('purist',score);if(!laserUsedRun)questMax('pacifist',score);document.getElementById('sc').innerText=score;if(!testerMode){questMax('best',score);if(score>hsc){hsc=score;updStats();localStorage.setItem(REC_KEY[gameMode],hsc);}}}
 function safeRespawn(){
   let row=fs.row;while(row>0&&lanes.get(row)&&lanes.get(row).type!=='grass')row--;
   genLane(row);const ln=lanes.get(row);let col=Math.max(-6,Math.min(6,Math.round(fs.x/2)));
   if(ln&&ln.trees.has(col)){for(let d=1;d<13;d++){const c=[col-d,col+d].find(v=>v>=-6&&v<=6&&!ln.trees.has(v));if(c!==undefined){col=c;break;}}}
   fs.jmp=0;fs.hi=0;fs.jp=0;fs.wr=0;fs.sticky=0;fs.sq=0;queuedMove=null;fb.position.y=0;fb.rotation.x=0;fb.scale.set(1,1,1);frog.visible=true;
   placeAtSafeZone({row,col});invulnUntil=clk.elapsedTime+2.5;
+  if(gameMode==='zone'){zoneRow=Math.min(zoneRow,row-ZONE_START);zoneGrace=2.5;zoneNear=false;}
 }
 function buyRevive(){
   if(!over||reviveUsed||(!testerMode&&coins<REVIVE_COST))return;
   if(!testerMode){coins-=REVIVE_COST;localStorage.setItem('f3_cn',coins);updStats();}
-  reviveUsed=true;questAdd('revive',1);over=0;clearTimeout(overTimer);document.getElementById('over').style.display='none';safeRespawn();
+  reviveUsed=true;questAdd('revive',1);over=0;clearTimeout(overTimer);document.getElementById('over').style.display='none';if(gameMode==='time')timeLeft+=TIME_BONUS;safeRespawn();
   showFloat('ВТОРОЙ ШАНС!',frog.position.x,2.2,frog.position.z,0xfacc15);pSnd('hj');
+}
+/* ---------- обн. 39: «Побег от зоны» и «На время» ---------- */
+const TIME_LIMIT=60,TIME_BONUS=20,TIME_PRIZE=15,ZONE_START=9,ZONE_MAXGAP=16;
+let zoneRow=-ZONE_START,zoneLvl=0,zoneGrace=0,zoneNear=false,timeLeft=TIME_LIMIT,paidRows=0,prizePaid=false,zoneG=null,zoneMats=null;
+const zoneSpeed=lvl=>Math.min(1.9,.65+.13*lvl); // полос в секунду, +0.13 за каждую пройденную локацию
+function setMode(m){
+  if(!inMenu||menuLeaving||!REC_KEY.hasOwnProperty(m))return;
+  gameMode=m;localStorage.setItem('f3_mode',m);hsc=+localStorage.getItem(REC_KEY[m])||0;syncModeTabs();updStats();
+}
+function syncModeTabs(){document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===gameMode));}
+function buildZone(){ // только MeshBasic: без света и теней
+  const c=document.createElement('canvas');c.width=128;c.height=64;const q=c.getContext('2d');
+  for(let x=0;x<128;x++){const top=14+8*Math.sin(x/128*Math.PI*4)+4*Math.sin(x/128*Math.PI*10),g=q.createLinearGradient(0,top,0,64);g.addColorStop(0,'rgba(255,225,190,1)');g.addColorStop(.12,'rgba(255,60,60,.95)');g.addColorStop(1,'rgba(190,0,30,.55)');q.fillStyle=g;q.fillRect(x,top,1,64-top);}
+  const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.repeat.x=5;
+  const tex2=tex.clone();tex2.needsUpdate=true;
+  const mat=(o)=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide},o));
+  zoneMats={front:mat({map:tex,opacity:.9}),back:mat({map:tex2,opacity:.55}),floor:mat({color:0xdc2626,opacity:.3}),line:mat({color:0xff5a4d,opacity:.95})};
+  const wallGeo=new THREE.PlaneGeometry(64,1.7);wallGeo.translate(0,.85,0);
+  const front=new THREE.Mesh(wallGeo,zoneMats.front),back=new THREE.Mesh(wallGeo,zoneMats.back);back.position.z=.7;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(64,18),zoneMats.floor);floor.rotation.x=-Math.PI/2;floor.position.set(0,.33,9);
+  const line=new THREE.Mesh(new THREE.BoxGeometry(64,.08,.22),zoneMats.line);line.position.y=.36;
+  zoneG=new THREE.Group();zoneG.add(floor,line,front,back);zoneG.userData={front,back};
+  zoneG.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.renderOrder=5;});scene.add(zoneG);
+}
+function drawZone(){
+  if(!zoneG)return;const t=clk.elapsedTime,p=Math.sin(t*4),u=zoneG.userData;
+  zoneG.position.z=-zoneRow*2;u.front.scale.y=1+p*.09;u.back.scale.y=1.2-p*.12;
+  zoneMats.front.map.offset.x=(t*.11)%1;zoneMats.back.map.offset.x=(-t*.07)%1;
+  zoneMats.floor.opacity=.3+p*.06;zoneMats.line.opacity=.75+p*.2;
+}
+function resetMode(){
+  zoneRow=-ZONE_START;zoneLvl=0;zoneGrace=3;zoneNear=false;timeLeft=TIME_LIMIT;paidRows=0;prizePaid=false;
+  if(zoneG)zoneG.visible=false;
+  document.getElementById('mhud').style.display='none';document.body.classList.remove('modehud');
+}
+function startMode(){ // вызывается из startGame после clearWorld
+  if(gameMode==='classic')return;
+  document.body.classList.add('modehud');document.getElementById('mhud').style.display='block';
+  document.getElementById('mtimer').style.display=gameMode==='time'?'inline-block':'none';
+  document.getElementById('mzone').style.display=gameMode==='zone'?'inline-block':'none';
+  if(gameMode==='zone'){if(!zoneG)buildZone();zoneG.visible=true;drawZone();}
+  modeHud();
+}
+function modeHud(){
+  if(gameMode==='time'){const s=Math.ceil(timeLeft);ui('mtimer','text',String(s));document.getElementById('mtimer').classList.toggle('low',s<=10);}
+  else if(gameMode==='zone'){const gap=Math.max(0,Math.ceil(-frog.position.z/2-zoneRow)),near=gap<=4;
+    ui('mzone','text',(near?'⚠️ ЗОНА РЯДОМ: ':'🔥 До зоны: ')+gap+' '+rowsWord(gap));document.getElementById('mzone').classList.toggle('near',near);
+    if(near&&!zoneNear&&!over){pSnd('wr');buzz(40);}zoneNear=near;}
+}
+const timeUp=()=>gameMode==='time'&&timeLeft<=0;
+function updMode(dt){
+  if(gameMode==='classic')return;
+  if(!over){
+    if(gameMode==='time'){
+      const was=timeLeft;timeLeft=Math.max(0,timeLeft-dt);
+      if(was>10&&timeLeft<=10)pSnd('wr');
+      // прыжок, начатый до сигнала, долетает — потом итоги
+      if(timeLeft<=0&&!fs.jmp&&!beeFlight){modeHud();gameOver('Время вышло!',0,'time');return;}
+    }else{
+      zoneLvl=Math.max(zoneLvl,sectorAt(fs.row).i);
+      const frogRow=-frog.position.z/2;
+      // стоим на искре или читаем табличку — зона ждёт
+      if(!(dlgBusy||starStand>0)){
+        if(zoneGrace>0)zoneGrace-=dt;else zoneRow+=zoneSpeed(zoneLvl)*timeK()*dt;
+        zoneRow=Math.max(zoneRow,frogRow-ZONE_MAXGAP); // далеко убежать нельзя
+      }
+      // зону не блокируют ни щит, ни неуязвимость, ни способности; перелёт пчелы и нырок акулы дают долететь
+      if(frogRow-zoneRow<=.35&&!beeFlight&&!(sharkMarker&&sharkMarker.wait>0)){
+        fb.position.y=0;fb.rotation.x=0;frog.visible=true;spPart(frog.position.x,.8,frog.position.z,0xff3b30,34);
+        gameOver('Вас настигла зона!',0,'zone');
+      }
+    }
+    modeHud();
+  }
+  if(gameMode==='zone')drawZone();
 }
 function pauseGame(){if(inMenu||over||shOp)return;paused=1;document.getElementById('pause').style.display='block';}
 function resumeGame(){paused=0;document.getElementById('pause').style.display='none';clk.getDelta();}
@@ -2024,7 +2119,7 @@ function removeOb(l,o,col,n=16){const wp=o.mesh.getWorldPosition(new THREE.Vecto
 const isTraffic=l=>l.type==='road'||l.type==='rail';
 function clearTrees(l,col){l.trees.delete(col);l.lg.children.filter(c=>c.userData.isTree&&Math.round(c.position.x/2)===col).forEach(t=>{l.lg.remove(t);spPart(col*2,1,-l.row*2,BIOMES[biomeIndex(l.row)].leaf,8);});}
 function useAbility(){
-  if(inMenu||over||paused||shOp||(!testerMode&&(abilityCd>0||abilityUsed)))return;
+  if(inMenu||over||paused||shOp||timeUp()||(!testerMode&&(abilityCd>0||abilityUsed)))return;
   
   if(cSk==='ninja'){genLane(fs.row+1);if(lanes.get(fs.row+1).type!=='water'){showFloat('ТОЛЬКО ПЕРЕД ВОДОЙ',frog.position.x,2,frog.position.z,0xf87171);return;}}
   const now=clk.elapsedTime,fx=frog.position.x,fz=frog.position.z;
@@ -3866,7 +3961,7 @@ function genLane0(row){
 
 let fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;crystalCharges=0;abLoad();document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
 function tryJump(dc,dr,hi=0){
-  if(over||paused||shOp||inMenu)return;
+  if(over||paused||shOp||inMenu||timeUp())return;
   if(fs.jmp)return;/* жёсткая блокировка: новый прыжок только после приземления */
   lastMove=hi?[0,1]:[dc,Math.sign(dr)];
   const here=lanes.get(fs.row);if(here&&isTraffic(here)&&here.obs.some(o=>{const d=(fs.x-o.mesh.position.x)*Math.sign(here.spd)-o.w/2;return d>0&&d<1.4;}))questAdd('near',1);
@@ -3915,13 +4010,20 @@ function drownSplash(base){
   addFx(lzRingGeo,ring,x,.08,z,.4,2.8,true);
   if(glow)addFx(lzBallGeo,ring,x,.5,z,.25,1.6);
 }
-function gameOver(rsn,scol=0){
-  if(over)return;abPersist();if(determ){abilityTime=0;document.getElementById('active-skill').style.display='none';clearDetermination();}buzz(40);if(cSk==='phoenix'&&abilityTime>0){abilityTime=0;document.getElementById('active-skill').style.display='none';safeRespawn();showFloat('ФЕНИКС ВОЗРОДИЛСЯ!',frog.position.x,2,frog.position.z,0xf97316);return;}if(!runCounted){runCounted=true;questAdd('runs',1);}queuedMove=null;over=1;pSnd('cr');questAdd(scol?'drown':rsn.includes('поезд')?'trainhit':'crash',1);const bonus=testerMode?0:Math.floor(score/2);if(bonus&&!reviveUsed){coins+=bonus;localStorage.setItem('f3_cn',coins);updStats();}buzz([90,40,140]);camShake=.5;
+function gameOver(rsn,scol=0,why=''){
+  if(over)return;abPersist();if(determ){abilityTime=0;document.getElementById('active-skill').style.display='none';clearDetermination();}buzz(40);if(why!=='time'&&cSk==='phoenix'&&abilityTime>0){abilityTime=0;document.getElementById('active-skill').style.display='none';safeRespawn();showFloat('ФЕНИКС ВОЗРОДИЛСЯ!',frog.position.x,2,frog.position.z,0xf97316);return;}if(!runCounted){runCounted=true;questAdd('runs',1);}queuedMove=null;over=1;pSnd(why==='time'?'cn':'cr');if(!why)questAdd(scol?'drown':rsn.includes('поезд')?'trainhit':'crash',1);
+  // «На время»: бонус за новые полосы платится и после продления, плюс приз за полный спринт
+  const sprint=gameMode==='time';let bonus=testerMode?0:Math.floor((sprint?score-paidRows:score)/2),prize=0;
+  if(sprint){paidRows=score;if(why==='time'&&!testerMode&&!prizePaid){prizePaid=true;prize=TIME_PRIZE;}}else if(reviveUsed)bonus=0;
+  if(bonus+prize){coins+=bonus+prize;localStorage.setItem('f3_cn',coins);updStats();}buzz([90,40,140]);camShake=why==='time'?0:.5;
   if(scol){try{drownSplash(scol);}catch(e){console.warn('drownSplash',e);spPart(frog.position.x,.2,frog.position.z,scol,22);}frog.visible=false;}
+  else if(why==='time'){fb.scale.set(1,1,1);fb.position.y=0;fb.rotation.x=0;frog.visible=true;spPart(frog.position.x,1.2,frog.position.z,0xfacc15,24);}
   else{fb.scale.set(1.6,.15,1.6);spPart(frog.position.x,.5,frog.position.z,0x7bed9f,18);}
-  document.getElementById('dreason').innerText=rsn;document.getElementById('fsc').innerText=score;document.getElementById('fcn').innerText=testerMode?'∞':'+'+Math.max(0,coins-runStartCoins);
+  document.getElementById('otitle').textContent=why==='time'?'⏱ Время вышло!':'Игра окончена!';
+  const info=gameMode==='classic'?'':(why==='time'?'Пройдено за спринт: '+score+' '+rowsWord(score):rsn)+'\nРекорд режима: '+hsc+(sprint&&!testerMode?'\nНаграда: +'+(bonus+prize)+' монет'+(prize?' (из них '+prize+' за финиш)':''):'');
+  document.getElementById('dreason').innerText=info||rsn;document.getElementById('fsc').innerText=score;document.getElementById('fcn').innerText=testerMode?'∞':'+'+Math.max(0,coins-runStartCoins);
   document.getElementById('record').style.display=!testerMode&&score>runStartRecord?'block':'none';
-  const rv=document.getElementById('revive');rv.style.display=!reviveUsed&&(testerMode||coins>=REVIVE_COST)?'block':'none';rv.textContent='❤️ Продолжить за '+REVIVE_COST+' монет (есть '+(testerMode?'∞':coins)+')';
+  const rv=document.getElementById('revive');rv.style.display=!reviveUsed&&(testerMode||coins>=REVIVE_COST)?'block':'none';rv.textContent=(sprint?'❤️ Продолжить +'+TIME_BONUS+' с за ':'❤️ Продолжить за ')+REVIVE_COST+' монет (есть '+(testerMode?'∞':coins)+')';
   overTimer=setTimeout(()=>{if(over&&!shOp&&!inMenu)document.getElementById('over').style.display='block';},500);
 }
 function clearWorld(){hideDialog();clearDetermination();forceGrass.clear();starStand=0;starAim.clear();starDone.clear();resetExtras();clearLaser();if(galaxyHole){scene.remove(galaxyHole.group);disposeDeep(galaxyHole.group);galaxyHole=null;}beeFlight=null;magmaZones=[];if(sharkMarker){scene.remove(sharkMarker.group);disposeDeep(sharkMarker.group);sharkMarker=null;}document.getElementById('active-skill').style.display='none';document.getElementById('cooldown-toast').style.display='none';for(let l of lanes.values()){scene.remove(l.lg);freeLane(l);}lanes.clear();items=[];frog.visible=true;frog.position.set(0,0,0);frog.rotation.set(0,0,0);fb.scale.set(1,1,1);fb.position.y=0;fb.rotation.x=0;}
@@ -3929,7 +4031,7 @@ function goMenu(){
   abPersist();flushDialog();clearTimeout(overTimer);queuedMove=null;
   pondFrogs.visible=true;
   if(testerMode){testerMode=false;testerUnlocks.clear();cSk=testerReturnSkin||'classic';localStorage.setItem('f3_sk',cSk);sanitizeAcc();setSkin(cSk);}
-  document.getElementById('tester-badge').style.display='none';inMenu=1;over=0;paused=0;document.getElementById('pause').style.display='none';document.getElementById('combo').style.display='none';edgeG.visible=false;clearWorld();pond.visible=true;pondFrogs.visible=true;frog.position.set(0,.12,0);populatePond();
+  document.getElementById('tester-badge').style.display='none';inMenu=1;over=0;paused=0;document.getElementById('pause').style.display='none';document.getElementById('combo').style.display='none';edgeG.visible=false;clearWorld();resetMode();pond.visible=true;pondFrogs.visible=true;frog.position.set(0,.12,0);populatePond();
   document.getElementById('menu').style.display='flex';
   ['ui','wbadge','skills','touch-ui','hint','over'].forEach(i=>document.getElementById(i).style.display='none');
   updStats();
@@ -3942,7 +4044,7 @@ function startGame(){
   fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;crystalCharges=0;abLoad();document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
   locRun={};locStreak=0;locLastJ=0;secRun=null;
   buildRoute();for(let r=-6;r<=18;r++)genLane(r);
-  secRun=newSecRun(sectorAt(0));
+  secRun=newSecRun(sectorAt(0));resetMode();startMode();
 }
 let menuLeaving=false;
 function playFromMenu(){ // плавное скрытие меню → старт забега
@@ -4172,6 +4274,7 @@ if(l.turtleUntil>clk.elapsedTime){o.mesh.userData.turtleStop=1;}else{o.mesh.user
       if(!onL){if(clk.elapsedTime>=invulnUntil)gameOver('Лягушка упала в воду!',0x1e90ff);}else if(Math.abs(fs.x)>=13){const sg=Math.sign(fs.x);edgeFlash(fs.x,fs.x-26*sg);fs.x-=26*sg;frog.position.x=fs.x;}
     }
   }
+  updMode(dt);
   if(!over&&!fs.jmp)sectorStep();
   camera.position.x=THREE.MathUtils.lerp(camera.position.x,frog.position.x*.55+5,5*dt)+(camShake?(Math.random()-.5)*camShake:0);camera.position.z=THREE.MathUtils.lerp(camera.position.z,frog.position.z+13*zoom(),5*dt);camera.position.y=14*zoom();scene.fog.density=.022/zoom();
   if(camShake>0)camShake=Math.max(0,camShake-dt*1.8);camLX+=(frog.position.x*.4-camLX)*Math.min(1,dt*8);camera.lookAt(camLX+(camShake?(Math.random()-.5)*camShake:0),0,frog.position.z-(isLand()?5:3));updEdges();dir.position.set(camera.position.x+10,30,camera.position.z+5);dir.target=frog;renderer.render(scene,camera);
@@ -4255,6 +4358,6 @@ renderer.domElement.addEventListener('touchmove',e=>{if(!swipe||swipe.done||shOp
 renderer.domElement.addEventListener('touchend',e=>{if(!swipe||shOp||over||inMenu)return;for(const t of e.changedTouches)if(t.identifier===swipe.id){if(!swipe.done)tryJump(0,1);swipe=null;return;}},{passive:true});
 function fitCam(){camera.aspect=innerWidth/innerHeight;camera.fov=isLand()?50:45;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);redraw=true;}
 window.addEventListener('resize',fitCam);window.addEventListener('orientationchange',()=>setTimeout(fitCam,250));
-fitCam();applyQuality();goMenu();animate();
+fitCam();applyQuality();syncModeTabs();goMenu();animate();
 setTimeout(warmWardrobe,1200);
 </script></body></html>
