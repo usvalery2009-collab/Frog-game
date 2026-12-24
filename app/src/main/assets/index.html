@@ -268,6 +268,8 @@ body.editing .ed-sel{outline:3px solid #4ade80!important}
 #modes button.on{background:linear-gradient(180deg,#34d399,#059669);color:#fff;box-shadow:0 2px 10px rgba(16,185,129,.45)}
 #modes button[data-m=hardcore].on{background:linear-gradient(180deg,#f43f5e,#9f1239);box-shadow:0 2px 10px rgba(244,63,94,.55)}
 body.hc #sb-ab{display:none!important}body.hc:not(.editing) #b-ability{visibility:hidden!important;pointer-events:none!important}
+#night{position:absolute;inset:0;display:none;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 58%,rgba(1,2,8,0) 34%,rgba(1,2,8,.45) 66%,rgba(1,2,8,.9) 100%)}
+body.hc #night{display:block}
 #trophy{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) scale(.6);opacity:0;z-index:48;pointer-events:none;width:max-content;max-width:90vw;padding:18px 26px;border-radius:22px;text-align:center;color:#fff;font:900 20px/1.45 system-ui;background:linear-gradient(135deg,rgba(14,116,144,.96),rgba(99,102,241,.96));border:3px solid #e0f2fe;box-shadow:0 0 45px #67e8f9;transition:.35s}
 #trophy.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @media(max-width:360px){#modes button{font-size:11px}}
@@ -292,7 +294,7 @@ body.modehud #combo{top:112px}body.modehud #det{top:max(24%,128px)}
   <div class="grp"><div class="box">🏆 <span id="sc">0</span></div><div class="box" style="color:#94a3b8;font-size:13px">Макс: <span id="hsc">0</span></div><div class="box" style="color:#facc15"><span class="cico"></span><span id="cn">0</span></div></div>
   <div class="grp"><button class="ibtn" onclick="goMenu()">🏠</button><button class="ibtn" onclick="pauseGame()">⏸</button><button class="ibtn" onclick="tCtrl()">🎮</button><button class="ibtn" onclick="openShop()">🐸</button><button class="ibtn" id="sbtn" onclick="tSnd()">🔊</button></div>
 </div>
-<div id="trophy">🏆 ТРОФЕЙ ХАРДКОРА!<br>💎 «Стеклянная» теперь ваша во всех режимах</div><div id="zvig"></div><div id="mhud"><div id="mtimer">60</div><div id="mzone"></div></div><div id="wbadge">☀️ Ясный день</div><div id="tester-badge">🧪 РЕЖИМ ТЕСТИРОВЩИКА • МОНЕТЫ ∞</div><div id="combo">🔥 COMBO x1</div><div id="active-skill"></div><div id="cooldown-toast"></div><div id="det"><div id="det-h">⭐ РЕШИМОСТЬ</div><div id="det-n">10.0с</div><div id="det-b"><i id="det-f"></i></div><div id="det-d"></div></div>
+<div id="trophy">🏆 ТРОФЕЙ ХАРДКОРА!<br>💎 «Стеклянная» теперь ваша во всех режимах</div><div id="night"></div><div id="zvig"></div><div id="mhud"><div id="mtimer">60</div><div id="mzone"></div></div><div id="wbadge">☀️ Ясный день</div><div id="tester-badge">🧪 РЕЖИМ ТЕСТИРОВЩИКА • МОНЕТЫ ∞</div><div id="combo">🔥 COMBO x1</div><div id="active-skill"></div><div id="cooldown-toast"></div><div id="det"><div id="det-h">⭐ РЕШИМОСТЬ</div><div id="det-n">10.0с</div><div id="det-b"><i id="det-f"></i></div><div id="det-d"></div></div>
 <div id="skills">
   <div class="sbar" id="sb-ab" onclick="useAbility()"><span id="ability-label" style="color:#c084fc">✨ Q Способность</span><div class="bw"><div id="ab-f" style="width:100%;height:100%;background:#c084fc"></div></div></div>
   <div class="sbar" onclick="tryJump(0,2,1)"><span id="hj-label" style="color:#38bdf8">🚀 SPACE Прыжок ГОТОВ</span><div class="bw"><div id="hj-f"></div></div></div>
@@ -407,8 +409,9 @@ SKINS.forEach(s=>{if(s.price)s.price=Math.round(s.price*2.5/5)*5;});
 let coins=+localStorage.getItem('f3_cn')||0,unl=JSON.parse(localStorage.getItem('f3_un')||'["classic"]'),cSk=localStorage.getItem('f3_sk')||'classic',hsc=0;
 /* обн. 39: режимы забега; у каждого свой рекорд (классика — прежний ключ f3_hs) */
 const REC_KEY={classic:'f3_hs',zone:'f3_hs_zone',time:'f3_hs_time',hardcore:'f3_hs_hardcore'};
-const isHC=()=>gameMode==='hardcore',HC_SPEED=1.35,HC_CD=15,HC_COINS=2,GLASS_ROW=300;
+const isHC=()=>gameMode==='hardcore',HC_SPEED=1.35,HC_CD=15,HC_COINS=2,HC_COIN_RATE=.28,GLASS_ROW=300;
 const coinK=()=>isHC()?HC_COINS:1;
+let hcCol=0; // колонка свободного коридора при генерации
 let runCheated=false; // в забеге включали режим тестировщика — трофей не выдаётся навсегда
 let gameMode=localStorage.getItem('f3_mode');if(!Object.prototype.hasOwnProperty.call(REC_KEY,gameMode))gameMode='classic';
 hsc=+localStorage.getItem(REC_KEY[gameMode])||0;
@@ -627,7 +630,12 @@ function buildRoute(){
 }
 /* разновидности секторов: колода из 4, без двух одинаковых подряд. Сектор = {i,bi,mod,start,len} */
 let sectors=[],modDeck=[];
-function nextMod(){if(!modDeck.length){modDeck=shuffle(['std','big','norail','rail']);const last=sectors.length&&sectors[sectors.length-1].mod;if(modDeck[0]===last)modDeck.push(modDeck.shift());}return modDeck.shift();}
+function nextMod(){
+  if(isHC()){ // «Большая» и «Только поезда/самолёты» выпадают по ~35%, без повторов подряд
+    const last=sectors.length&&sectors[sectors.length-1].mod,w=[['big',3.5],['rail',3.5],['std',1.5],['norail',1.5]].filter(e=>e[0]!==last);
+    let r=Math.random()*w.reduce((n,e)=>n+e[1],0);for(const e of w){r-=e[1];if(r<=0)return e[0];}return w[0][0];
+  }
+  if(!modDeck.length){modDeck=shuffle(['std','big','norail','rail']);const last=sectors.length&&sectors[sectors.length-1].mod;if(modDeck[0]===last)modDeck.push(modDeck.shift());}return modDeck.shift();}
 function sectorAt(row){
   const r=Math.max(0,row);let last=sectors[sectors.length-1];
   while(!last||r>=last.start+last.len){const i=sectors.length;while(route.length<=i)extendRoute();const mod=nextMod();last={i,bi:route[i],mod,start:last?last.start+last.len:0,len:mod==='big'?50:BIOME_LEN};sectors.push(last);}
@@ -1017,7 +1025,7 @@ const nMat=new THREE.MeshStandardMaterial({color:0x00d2d3,emissive:0x00d2d3,emis
 const boxCache=new Map(),boxGeo=(w,h,d)=>{const k=w+'_'+h+'_'+d;if(!boxCache.has(k))boxCache.set(k,new THREE.BoxGeometry(w,h,d));return boxCache.get(k);};
 const mkB=(w,h,d,m,x,y,z)=>{const u=new THREE.Mesh(boxGeo(w,h,d),m);u.position.set(x,y,z);return u;};
 
-const matCache=new Map();
+const matCache=new Map(),nightExtra=new Set(); // nightExtra — материалы «Стеклянной», светятся ярче ночью
 function M(color,o){const k=color+JSON.stringify(o||0);if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial(Object.assign({color},o||{})));return matCache.get(k);}
 /* неподвижные объекты: матрица считается один раз. Звать ПОСЛЕ установки позиции/поворота/масштаба */
 const freeze=o=>{o.traverse(c=>{c.updateMatrix();c.matrixAutoUpdate=false;});return o;};
@@ -1433,6 +1441,7 @@ const FROGS={
     for(let i=0;i<edges.count;i+=2){const p=j=>[x+edges.getX(j)*rx,y+edges.getY(j)*ry,z+edges.getZ(j)*rz];limb(g,edge,p(i),p(i+1),.0055,.0055,false,3);}
     return o;
   };
+  [shell,inner,thin,pink,edge].forEach(m=>nightExtra.add(m));
   bubble(0,.47,.12,.52,.36,.56);
   const head=bubble(0,.63,-.27,.52,.33,.38);
   // большие стеклянные глаза с двойным бликом
@@ -1904,13 +1913,39 @@ function updW(dt){
 }
 const flakeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const q=c.getContext('2d'),g=q.createRadialGradient(16,16,2,16,16,15);g.addColorStop(0,'#fff');g.addColorStop(.6,'rgba(255,255,255,.85)');g.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=g;q.fillRect(0,0,32,32);return new THREE.CanvasTexture(c);})();
 const skyCol=new THREE.Color(0x87ceeb);let curBiome=-1,curSec=-1;
+/* «Хардкор»: ночь. Новых источников света нет — приглушаем два имеющихся, ставим линейный туман и разжигаем emissive */
+const dayFog=scene.fog,nightFog=new THREE.Fog(0x03040a,21,34),nightCol=new THREE.Color(),nightSaved=new Map();
+let isNight=false,nightSig=-1;
+const nightK=()=>isNight?1.7:1;
+function nightLit(m,boost,noFog){
+  if(!m||nightSaved.has(m))return;
+  nightSaved.set(m,{e:m.emissiveIntensity,o:m.opacity,f:m.fog});
+  if(m.emissive)m.emissiveIntensity*=boost;else m.opacity=Math.min(1,m.opacity*boost);
+  if(noFog&&m.fog){m.fog=false;m.needsUpdate=true;}
+}
+function nightScan(){ // материалы создаются по ходу забега — проверяем только когда кэши выросли
+  const sig=matCache.size+vgc.size*1e4+nightExtra.size*1e7+(fxTex?1e9:0)+(winMats?2e9:0);
+  if(sig===nightSig)return;nightSig=sig;
+  nightExtra.forEach(m=>nightLit(m,m.opacity<.3?3:2,false));
+  matCache.forEach(m=>{const e=m.emissive;if(e&&e.getHex()&&m.emissiveIntensity>=.85)nightLit(m,1.8,m.emissiveIntensity>=1.2);}); // фары и огни видны сквозь туман
+  vgc.forEach(m=>{if(m&&m.isMeshBasicMaterial&&m.blending===THREE.AdditiveBlending)nightLit(m,1.9,true);});
+  if(fxTex&&fxTex[4]){nightLit(fxTex[4].grass,1.6,false);nightLit(fxTex[4].water,1.6,false);nightLit(fxTex[3].road,1.8,false);}
+  if(winMats)winMats.forEach(m=>nightLit(m,1.6,false));
+}
+function setNight(on){
+  isNight=on;nightSig=-1;scene.fog=on?nightFog:dayFog;
+  if(!on){nightSaved.forEach((v,m)=>{if(m.emissive)m.emissiveIntensity=v.e;else m.opacity=v.o;if(m.fog!==v.f){m.fog=v.f;m.needsUpdate=true;}});nightSaved.clear();}
+}
 function updWeather(dt){
   const bi=inMenu?0:biomeIndex(fs.row),b=BIOMES[bi],k=Math.min(1,dt*1.5);
   const sc=inMenu?null:sectorAt(fs.row);
   if(sc&&sc.i!==curSec){curSec=sc.i;const el=document.getElementById('wbadge'),mn=modName(sc.mod,sc.bi);el.textContent=BIOMES[sc.bi].icon+' '+BIOMES[sc.bi].name+(mn?' • '+mn:'');el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
   if(curBiome!==bi){curBiome=bi;wMd=bi;skyCol.setHex(b.sky);rain.visible=b.weather==='rain';snow.visible=['snow','sand','ember','stars','leaves','wisp','candy'].includes(b.weather);if(snow.visible){snow.material.color.setHex({snow:0xffffff,sand:0xfde68a,ember:0xfb923c,stars:0xe9d5ff,leaves:0x86efac,wisp:0xbef264,candy:0xfff1a8}[b.weather]);snow.material.map=b.weather==='snow'?flakeTex:null;snow.material.alphaTest=b.weather==='snow'?.05:0;snow.material.depthWrite=b.weather!=='snow';snow.material.needsUpdate=true;snow.material.size={snow:.22,sand:.1,ember:.18,stars:.14,leaves:.24,wisp:.2,candy:.2}[b.weather];}}
-  scene.background.lerp(skyCol,k);scene.fog.color.copy(scene.background);
-  amb.intensity=THREE.MathUtils.lerp(amb.intensity,b.amb,k);dir.intensity=THREE.MathUtils.lerp(dir.intensity,b.dir,k);
+  const night=isHC()&&!inMenu,flip=night!==isNight,t=flip?1:k; // вход и выход из ночи — мгновенно
+  if(flip)setNight(night);
+  if(night){nightScan();const d=19*zoom();nightFog.near=d+2;nightFog.far=d+15;} // ~3 ряда впереди чётко, дальше 9–10 — мгла
+  scene.background.lerp(night?nightCol.setHex(0x03040a).lerp(skyCol,.09):skyCol,t);scene.fog.color.copy(scene.background);
+  amb.intensity=THREE.MathUtils.lerp(amb.intensity,b.amb*(night?.4:1),t);dir.intensity=THREE.MathUtils.lerp(dir.intensity,b.dir*(night?.28:1),t);
   [rain,snow].forEach((pt,idx)=>{if(!pt.visible)return;const a=pt.geometry.attributes.position.array,w=idx?b.weather:'rain',vy=w==='rain'?-22:w==='snow'?-4.5:w==='ember'?3:w==='sand'?-.8:w==='leaves'?-2:w==='wisp'?.5:w==='candy'?-3:0,vx=w==='sand'?9:0;for(let i=0;i<a.length;i+=3){a[i+1]+=vy*dt;a[i]+=vx*dt+(idx?Math.sin(clk.elapsedTime*2+i)*dt:0);if(a[i+1]<0||a[i+1]>20||Math.abs(a[i]-frog.position.x)>22||Math.abs(a[i+2]-frog.position.z)>24){a[i+1]=vy>0?0:w==='sand'||w==='stars'?Math.random()*10:20;a[i]=frog.position.x+(Math.random()-.5)*36;a[i+2]=frog.position.z+(Math.random()-.5)*36;}}pt.geometry.attributes.position.needsUpdate=true;});
 }
 
@@ -2677,10 +2712,10 @@ function biomeFloors(){
 function animateBiomes(t){
   if(!fxTex)return;
   const lv=fxTex[3].water,nw=fxTex[4].water;
-  lv.map.offset.x=lv.emissiveMap.offset.x=(t*.045)%1;lv.emissiveIntensity=.85+.2*Math.sin(t*2.2);
+  lv.map.offset.x=lv.emissiveMap.offset.x=(t*.045)%1;lv.emissiveIntensity=(.85+.2*Math.sin(t*2.2))*nightK();
   nw.map.offset.x=nw.emissiveMap.offset.x=(t*.12)%1;
-  {const V=volcMats();V.cr.emissiveIntensity=1+.25*Math.sin(t*1.7);V.lava.emissiveIntensity=1.15+.2*Math.sin(t*2.3+1);}
-  fxTex[4].road.emissiveIntensity=.9+.15*Math.sin(t*5);
+  {const V=volcMats();V.cr.emissiveIntensity=(1+.25*Math.sin(t*1.7))*nightK();V.lava.emissiveIntensity=(1.15+.2*Math.sin(t*2.3+1))*nightK();}
+  fxTex[4].road.emissiveIntensity=(.9+.15*Math.sin(t*5))*nightK();
   apAnimate(t);
   for(const l of lanes.values())if(l.radars)for(const r of l.radars)r.rotation.y=t*1.8+r.userData.ph;
   for(const l of lanes.values())if(l.bubbles)for(const b of l.bubbles){const k=(t*b.userData.v+b.userData.ph)%1;b.scale.setScalar(.2+Math.sin(k*Math.PI)*1.1);b.visible=!(l.frozenUntil>t);}
@@ -3620,7 +3655,8 @@ function neonBorder(v){
 function borderModel(bi,v=0){if(bi===9)return airportBorder(v);if(bi===0)return mdwBorder();if(bi===1)return desBorder();if(bi===8)return sweetBorder();if(bi===3)return volcanoBorder(v);if(bi===5)return spaceBorder(v);if(bi===6)return jungleBorder(v);if(bi===7)return graveBorder(v);if(bi===4)return neonBorder(v);if(bi===2)return snowBorder(v);const g=new THREE.Group();for(const side of [-1,1])for(let c=7;c<=14;c++){const t=treeModel(BIOMES[bi]);t.position.x=side*c*2;g.add(t);}return g;}
 const tuftGeo=new THREE.ConeGeometry(.09,.3,4),petalGeo=new THREE.OctahedronGeometry(.12),petalColors=[0xf9a8d4,0xfde047,0xffffff,0xc4b5fd];
 function decorate(lg,trees,b){const d=new THREE.Group();for(let c=-6;c<=6;c++){if(trees.has(c)||Math.random()>.45)continue;if(b.tree==='rock'){volcanoDecor(d,c);continue;}if(b.tree==='oak'){meadowDecor(d,c);continue;}if(b.tree==='cactus'){desertDecor(d,c);continue;}if(b.tree==='candy'){sweetDecor(d,c);continue;}if(b.tree==='neon'){neonDecor(d,c);continue;}if(b.tree==='pine'){snowDecor(d,c);continue;}if(b.tree==='crystal'){spaceDecor(d,c);continue;}if(b.tree==='palm'){jungleDecor(d,c);continue;}if(b.tree==='grave'){graveDecor(d,c);continue;}if(b.tree==='airport'){apDecor(d,c);continue;}const flower=Math.random()<.3,m=new THREE.Mesh(flower?petalGeo:tuftGeo,flower?M(petalColors[Math.floor(Math.random()*4)]):M(b.leaf));m.position.set(c*2+(Math.random()-.5)*1.4,flower?.1:.15,(Math.random()<.5?-1:1)*(.55+Math.random()*.3));d.add(m);}if(d.children.length){const baked=bake(d);baked.userData.decor=1;baked.traverse(o=>{o.castShadow=false;});freeze(baked);lg.add(baked);}}
-function addCoin(l,x,y=.55,plog){const m=new THREE.Mesh(cGeo,cMat);m.position.set(x,y,0);l.lg.add(m);items.push({m,row:l.row,lg:l.lg,plog,col:0});}
+function addCoin(l,x,y=.55,plog){if(isHC()&&Math.random()>=HC_COIN_RATE)return; // «Хардкор»: монеты в 3–4 раза реже
+  const m=new THREE.Mesh(cGeo,cMat);m.position.set(x,y,0);l.lg.add(m);items.push({m,row:l.row,lg:l.lg,plog,col:0});}
 
 /* ---------- опасности локаций ---------- */
 let shieldOn=false,magnetUntil=0,slowUntil=0,lastMove=[0,1],shieldRing=null;
@@ -3699,8 +3735,9 @@ function bonusSprite(kind){
   const s=new THREE.Sprite(bonusTex.get(kind));s.scale.set(1.5,1.5,1);return s;
 }
 function addBonus(l){
+  if(isHC())return; // «Хардкор»: никаких бонусов на карте
   if(l.row<3||(l.type!=='grass'&&l.type!=='road')||Math.random()>.09)return;
-  const cols=freeCols(l).filter(c=>!l.star||l.star.col!==c);if(!cols.length)return;const col=pick(cols),kind=pick(Object.keys(BONUS).filter(k=>!(isHC()&&k==='shield'))),m=bonusSprite(kind);m.position.set(col*2,.9,0);l.lg.add(m);l.bonus={col,kind,m};
+  const cols=freeCols(l).filter(c=>!l.star||l.star.col!==c);if(!cols.length)return;const col=pick(cols),kind=pick(Object.keys(BONUS)),m=bonusSprite(kind);m.position.set(col*2,.9,0);l.lg.add(m);l.bonus={col,kind,m};
 }
 function updBonuses(dt){
   const now=clk.elapsedTime,l=lanes.get(fs.row);
@@ -3859,7 +3896,7 @@ function apFloors(){
 }
 function apAnimate(t){
   const f=fxTex&&fxTex[9];if(!f)return;
-  f.road.emissiveIntensity=.85+.3*Math.sin(t*3.2);f.rail.emissiveIntensity=.85+.3*Math.sin(t*3.2+1.6);
+  f.road.emissiveIntensity=(.85+.3*Math.sin(t*3.2))*nightK();f.rail.emissiveIntensity=(.85+.3*Math.sin(t*3.2+1.6))*nightK();
 }
 
 /* ---------- препятствия в игровой зоне (на 1 клетку, как деревья): чемоданы, конусы, тележка, бочки ---------- */
@@ -4038,7 +4075,14 @@ function genLane0(row){
   const lo={row,type:tp,lg,obs:[],trees:new Set(),spd:0,dir:Math.random()<.5?1:-1},df=Math.min(2,1+Math.floor(score/15)*.14);
   if(tp==='grass'){
     const bv=bi===9?Math.abs(row)%6:bi===4?Math.abs(row)%4:bi===2?Math.abs(row)%6:(bi===0||bi===1||bi===3||bi===8||(bi>=5&&bi<=7))?Math.abs(row)%7:0;lg.add(freeze(proto('border'+bi+'_'+bv,()=>borderModel(bi,bv))));if(bi===6)addMonkeys(lo);if(bi===9)addRadars(lo,bv);
-    for(let c=-6;c<=6;c++){if(row!==0&&Math.random()<(neon?.12:.16)){const tr=mkTree(bi);tr.position.x=c*2;lg.add(freeze(tr));lo.trees.add(c);}else if(row>0&&Math.random()<.12)addCoin(lo,c*2);}
+    // «Хардкор»: +1–2 препятствия, но коридор от прошлой безопасной колонки к новой всегда свободен
+    let open=null,extra=null;
+    if(isHC()&&row>2){
+      const a=hcCol,c2=Math.max(-6,Math.min(6,a+Math.floor(Math.random()*5)-2));hcCol=c2;
+      open=new Set();for(let c=Math.min(a,c2);c<=Math.max(a,c2);c++)open.add(c);
+      const rest=shuffle([...Array(13)].map((_,i)=>i-6).filter(c=>!open.has(c)));extra=new Set(rest.slice(0,1+(Math.random()<.5?1:0)));
+    }
+    for(let c=-6;c<=6;c++){if(row!==0&&!(open&&open.has(c))&&((extra&&extra.has(c))||Math.random()<(neon?.12:.16))){const tr=mkTree(bi);tr.position.x=c*2;lg.add(freeze(tr));lo.trees.add(c);}else if(row>0&&Math.random()<.12)addCoin(lo,c*2);}
     decorate(lg,lo.trees,b);
   }else if(tp==='road'){
     lo.spd=(Math.random()*4+3.5)*lo.dir*df;if(neon)lo.spd=lo.dir*Math.min(7.5,Math.abs(lo.spd)*.85);const cnt=neon?2:Math.floor(Math.random()*2)+2,sp=34/cnt,cols=[0xff4757,0xffa502,0x3742fa,0x9c88ff];
@@ -4204,7 +4248,7 @@ function startGame(){
   fs={row:0,x:0,tx:0,tz:0,sx:0,sz:0,jmp:0,jp:0,jd:.16,rot:0,idle:0,hi:0,cd:0,mCd:2.5,lCd:0,lMax:3.5};abilityTime=0;crystalCharges=0;abLoad();document.getElementById('ability-label').innerText='✨ Q '+abilityLabel();
   if(isHC()){fs.mCd=fs.lMax=HC_CD;}runCheated=testerMode;
   locRun={};locStreak=0;locLastJ=0;secRun=null;
-  buildRoute();for(let r=-6;r<=18;r++)genLane(r);
+  hcCol=0;buildRoute();for(let r=-6;r<=18;r++)genLane(r);
   secRun=newSecRun(sectorAt(0));resetMode();startMode();
 }
 let menuLeaving=false;
