@@ -3773,9 +3773,38 @@ const TRACKS=[
 ];
 let musicOn=localStorage.getItem('f3_music')!=='0',mStep=0,mNext=0,mGain=null;
 function tone(f,t,len,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(mGain);o.start(t);o.stop(t+len+.02);}
+/* «Хардкор»: ночной дарк-синт. Своя шина, чтобы длинные ноты не тянулись в меню и не смешивались с музыкой локаций */
+const HC_TRACK={bpm:72,root:110,prog:[0,0,-4,-5],arp:[0,null,3,7,null,8,7,null,0,null,3,6,null,7,1,null],high:[24,27,31,32,30]};
+let hcBus=null;
+function hcNote(f,t,len,type,vol,cut,att=.02,glide=1){
+  const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(glide!==1)o.frequency.exponentialRampToValueAtTime(f*glide,t+len);
+  lp.type='lowpass';lp.frequency.value=cut;lp.Q.value=4;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(lp);lp.connect(g);g.connect(hcBus);o.start(t);o.stop(t+len+.02);
+}
+function hcStep(t,step){
+  const T=HC_TRACK,i=mStep%16,shift=T.prog[Math.floor(mStep/16)%4],hz=n=>T.root*Math.pow(2,(n+shift)/12);
+  // пульсирующий бас восьмыми + саб на сильную долю
+  hcNote(hz(0),t,step*.9,'sawtooth',i%4===0?.3:i%2?.1:.17,i%4===0?340:240);
+  if(i%8===0)hcNote(hz(0)/2,t,step*6,'triangle',.3,200,.05);
+  // удар сердца: два глухих толчка в начале такта
+  if(i%8<2)hcNote(96,t,.22,'sine',i%8?.22:.34,400,.008,.45);
+  const n=T.arp[i];if(n!==null)hcNote(hz(n)*2,t,step*2.2,'triangle',.13,900);
+  // гудящий фон из двух расстроенных пил
+  if(i===0){hcNote(hz(12),t,step*16,'sawtooth',.04,420,step*5);hcNote(hz(12)*1.012,t,step*16,'sawtooth',.04,420,step*5);}
+  // редкие высокие ноты с долгим затуханием
+  if(i===10&&Math.random()<.55){const f=T.root*Math.pow(2,T.high[Math.floor(Math.random()*T.high.length)]/12);hcNote(f,t,3.2,'sine',.07,4000,.25,.985);hcNote(f*1.006,t+.12,2.8,'sine',.035,4000,.3);}
+}
 function musicTick(){
+  const hc=isHC()&&!inMenu;
+  if(hcBus&&(!hc||over||paused||shOp||!musicOn||!sn)){const b=hcBus;hcBus=null;mNext=0;mStep=0;b.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>b.disconnect(),500);}
   if(!ac||ac.state!=='running'||!sn||!musicOn||paused||shOp||over||document.hidden){mNext=0;return;}
   if(!mGain){mGain=ac.createGain();mGain.gain.value=.5;mGain.connect(ac.destination);}
+  if(hc){
+    if(!hcBus){mGain.disconnect();mGain=null;hcBus=ac.createGain();hcBus.gain.value=.5;hcBus.connect(ac.destination);mStep=0;mNext=0;} // обрываем весёлые ноты
+    const st=30/HC_TRACK.bpm;if(mNext<ac.currentTime)mNext=ac.currentTime+.05;
+    while(mNext<ac.currentTime+.25){hcStep(mNext,st);mStep++;mNext+=st;}
+    return;
+  }
   const tr=TRACKS[inMenu?0:biomeIndex(fs.row)],step=30/tr.bpm,hz=n=>tr.root*Math.pow(2,n/12);
   if(mNext<ac.currentTime)mNext=ac.currentTime+.05;
   while(mNext<ac.currentTime+.25){const i=mStep%16,n=tr.mel[i];if(n!==null)tone(hz(n),mNext,step*1.6,tr.wave,tr.wave==='sine'||tr.wave==='triangle'?.11:.045);if(i%4===0)tone(hz(tr.bass[Math.floor(mStep/16)%4])/4,mNext,step*3.5,'triangle',.16);mStep++;mNext+=step;}
